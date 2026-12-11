@@ -1,0 +1,101 @@
+<ion-header class="no-print">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Ventas suspendidas</ion-title>
+    @if (!loading() && heldSales().length > 0) {
+      <ion-buttons slot="end">
+        <ion-button (click)="printReport()">
+          <ion-icon slot="icon-only" name="print-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle no-print">
+    Carritos apartados (ej. por WhatsApp) — recupéralos cuando el cliente pase a pagar
+  </p>
+  <h1 class="print-title">Ventas suspendidas — {{ today | date: 'dd/MM/yyyy HH:mm' }}</h1>
+
+  <div class="export-bar no-print">
+    <span>Historial (vendidas o descartadas):</span>
+    <ion-button size="small" fill="outline" (click)="exportHistory('today')">Hoy</ion-button>
+    <ion-button size="small" fill="outline" (click)="exportHistory('week')">Esta semana</ion-button>
+    <ion-button size="small" fill="outline" (click)="exportHistory('month')">Este mes</ion-button>
+  </div>
+
+  @if (!loading()) {
+    @if (heldSales().length === 0) {
+      <p class="empty-hint">No hay ventas suspendidas por ahora.</p>
+    } @else {
+      <div class="held-list no-print">
+        @for (hs of heldSales(); track hs.id) {
+          <ion-card class="held-card">
+            <ion-card-header>
+              <div class="held-header">
+                <div>
+                  <ion-card-title>{{ hs.reference_name }}</ion-card-title>
+                  @if (hs.note) {
+                    <ion-card-subtitle>{{ hs.note }}</ion-card-subtitle>
+                  }
+                </div>
+                <div class="held-total">${{ hs.total_estimate.toFixed(2) }}</div>
+              </div>
+            </ion-card-header>
+
+            <ion-card-content>
+              <ul class="items">
+                @for (item of hs.items; track item.product_id) {
+                  <li>{{ item.quantity }}x {{ item.name }}</li>
+                }
+              </ul>
+
+              <div class="held-footer">
+                <span class="held-meta">
+                  Guardó: {{ hs.created_by }}
+                  @if (hs.created_at) { · {{ hs.created_at | date: 'dd/MM HH:mm' }} }
+                </span>
+                <div class="held-actions">
+                  <ion-button fill="outline" color="danger" size="small" (click)="discard(hs.id)">
+                    <ion-icon slot="start" name="trash-outline"></ion-icon>
+                    Descartar
+                  </ion-button>
+                  <ion-button size="small" (click)="recover(hs)">
+                    <ion-icon slot="start" name="play-outline"></ion-icon>
+                    Recuperar y cobrar
+                  </ion-button>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+      </div>
+
+      <!-- A pedido: en papel se ve como una lista compacta tipo ticket, no
+           las tarjetas grandes de pantalla (esas se ocultan arriba). -->
+      <div class="print-list">
+        @for (hs of heldSales(); track hs.id) {
+          <div class="print-row">
+            <div class="print-row-head">
+              <span>{{ hs.reference_name }}</span>
+              <span>${{ hs.total_estimate.toFixed(2) }}</span>
+            </div>
+            @if (hs.note) {
+              <div class="print-note">{{ hs.note }}</div>
+            }
+            @for (item of hs.items; track item.product_id) {
+              <div class="print-item">{{ item.quantity }}x {{ item.name }}</div>
+            }
+            <div class="print-meta">
+              {{ hs.created_by }}
+              @if (hs.created_at) { · {{ hs.created_at | date: 'dd/MM HH:mm' }} }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</ion-content>

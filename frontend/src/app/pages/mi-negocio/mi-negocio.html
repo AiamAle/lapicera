@@ -1,0 +1,196 @@
+<div class="mi-negocio">
+  <h1>Mi negocio</h1>
+  <p class="subtitle">Nombre, logo, color, datos del ticket, horarios y los servicios que ofreces</p>
+
+  @if (clientAppLink(); as link) {
+    <section class="panel client-app">
+      <h2>APP de tus clientes</h2>
+      <p class="hint">Comparte esta liga: ahí tus clientes se registran, agendan tus servicios y ven su membresía, con tu nombre, logo y color.</p>
+      <div class="link-row">
+        <input type="text" readonly aria-label="Liga de la APP de tus clientes" [value]="link" />
+        <button type="button" (click)="copyClientAppLink()">{{ linkCopied() ? '✓ Copiada' : 'Copiar liga' }}</button>
+      </div>
+
+      <h3>Enviar una promoción</h3>
+      <div class="row">
+        <label>
+          Título
+          <input type="text" maxlength="60" placeholder="Ej. 2x1 en copias" [ngModel]="promoTitle()" (ngModelChange)="promoTitle.set($event)" />
+        </label>
+        <label class="wide">
+          Mensaje
+          <input type="text" maxlength="200" placeholder="Ej. Solo este fin de semana, en blanco y negro." [ngModel]="promoBody()" (ngModelChange)="promoBody.set($event)" />
+        </label>
+      </div>
+      @if (promoError()) {
+        <p class="error">{{ promoError() }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="save-btn" [disabled]="sendingPromo()" (click)="sendPromotion()">
+          {{ sendingPromo() ? 'Enviando…' : 'Enviar a mis clientes' }}
+        </button>
+        @if (promoSent()) {
+          <span class="saved-hint">{{ promoSent() }}</span>
+        }
+      </div>
+      <p class="hint">Les llega como notificación a {{ subscribers() }} {{ subscribers() === 1 ? 'celular' : 'celulares' }} con los avisos activados, y todos la ven en el Inicio de su APP durante un mes.</p>
+      @if (promotions().length > 0) {
+        <ul class="promo-list">
+          @for (p of promotions(); track p.id) {
+            <li>
+              <strong>{{ p.title }}</strong> — {{ p.body }}
+              <span class="hint">{{ p.created_at | date: 'dd/MM/yyyy HH:mm' }} · llegó a {{ p.sent_count }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Datos y marca</h2>
+
+      <div class="logo-row">
+        @if (logoSrc(); as src) {
+          <img class="logo" [src]="src" alt="Logo del negocio" />
+        } @else {
+          <div class="logo logo-empty">Sin logo</div>
+        }
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden #logoInput (change)="onLogoSelected($event)" />
+        <button type="button" class="secondary-btn" (click)="logoInput.click()">
+          {{ logoSrc() ? 'Cambiar logo' : 'Subir logo' }}
+        </button>
+      </div>
+
+      <label>
+        Nombre del negocio
+        <input type="text" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+      </label>
+
+      <label>
+        Color principal
+        <span class="color-row">
+          <input type="color" [ngModel]="color()" (ngModelChange)="color.set($event)" />
+          <span class="color-sample" [style.background]="color()">Así se ve un botón</span>
+        </span>
+      </label>
+      @if (colorTooLight()) {
+        <p class="error">Ese color es muy claro: el texto blanco no se leería. Elige uno más oscuro.</p>
+      }
+
+      <label>
+        Dirección (sale en el ticket)
+        <input type="text" [ngModel]="address()" (ngModelChange)="address.set($event)" />
+      </label>
+
+      <div class="row">
+        <label>
+          Teléfono
+          <input type="text" [ngModel]="phone()" (ngModelChange)="phone.set($event)" />
+        </label>
+        <label>
+          RFC (opcional)
+          <input type="text" maxlength="13" [ngModel]="rfc()" (ngModelChange)="rfc.set($event)" />
+        </label>
+      </div>
+
+      <h2>Horarios de atención</h2>
+      <table class="hours">
+        <tbody>
+          @for (day of hours(); track $index) {
+            <tr>
+              <td class="day">{{ days[$index] }}</td>
+              <td>
+                <label class="check">
+                  <input type="checkbox" [ngModel]="day.closed" (ngModelChange)="setDay($index, { closed: $event })" />
+                  Cerrado
+                </label>
+              </td>
+              <td>
+                <input type="time" [disabled]="day.closed" [ngModel]="day.open" (ngModelChange)="setDay($index, { open: $event })" />
+              </td>
+              <td>
+                <input type="time" [disabled]="day.closed" [ngModel]="day.close" (ngModelChange)="setDay($index, { close: $event })" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="save-btn" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        @if (saved()) {
+          <span class="saved-hint">✓ Guardado</span>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Servicios</h2>
+      <p class="hint">Lo que tus clientes van a poder agendar: impresiones, engargolado, enmicado…</p>
+
+      @if (services().length === 0) {
+        <p class="empty-hint">Todavía no hay servicios.</p>
+      } @else {
+        <table class="services">
+          <thead>
+            <tr>
+              <th>Servicio</th>
+              <th>Precio</th>
+              <th>Duración</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of services(); track s.id) {
+              <tr [class.selected]="editingServiceId() === s.id" (click)="editService(s)">
+                <td class="name">{{ s.name }}</td>
+                <td>${{ s.price }}</td>
+                <td>{{ s.duration_minutes }} min</td>
+                <td>
+                  <button type="button" class="remove-btn" (click)="removeService(s); $event.stopPropagation()">Quitar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <h3>{{ editingServiceId() ? 'Editar servicio' : 'Agregar servicio' }}</h3>
+      <label>
+        Nombre
+        <input type="text" placeholder="Ej. Engargolado" [ngModel]="serviceName()" (ngModelChange)="serviceName.set($event)" />
+      </label>
+      <div class="row">
+        <label>
+          Precio
+          <input type="number" min="0" step="0.01" [ngModel]="servicePrice()" (ngModelChange)="servicePrice.set($event)" />
+        </label>
+        <label>
+          Duración (minutos)
+          <input type="number" min="5" step="5" [ngModel]="serviceDuration()" (ngModelChange)="serviceDuration.set($event)" />
+        </label>
+      </div>
+
+      @if (serviceError()) {
+        <p class="error">{{ serviceError() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="save-btn" (click)="saveService()">
+          {{ editingServiceId() ? 'Guardar cambios' : 'Agregar' }}
+        </button>
+        @if (editingServiceId()) {
+          <button type="button" class="secondary-btn" (click)="newService()">Cancelar</button>
+        }
+      </div>
+    </section>
+  </div>
+</div>

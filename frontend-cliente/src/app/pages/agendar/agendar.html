@@ -1,0 +1,105 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Agendar</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="content-max">
+    @if (noSchedule()) {
+      <div class="card">
+        <strong>Todavía no se puede agendar en línea</strong>
+        <p class="hint">La papelería aún no publica su horario. Llámale o visítala para apartar tu servicio.</p>
+      </div>
+    } @else {
+      <h2 class="section-title">Servicio</h2>
+      @if (loaded() && services().length === 0) {
+        <p class="hint">La papelería todavía no tiene servicios para agendar.</p>
+      }
+      <div class="services">
+        @for (s of services(); track s.id) {
+          <button type="button" class="opt service" [class.selected]="s.id === serviceId()" [attr.aria-pressed]="s.id === serviceId()" (click)="pickService(s.id)">
+            <span class="opt-name">{{ s.name }}</span>
+            <span class="opt-meta">${{ s.price | number: '1.2-2' }} · {{ s.duration_minutes }} min</span>
+          </button>
+        }
+      </div>
+
+      @if (staff().length > 1) {
+        <h2 class="section-title">¿Quién te atiende?</h2>
+        <div class="chips">
+          <button type="button" class="opt chip" [class.selected]="userId() === null" [attr.aria-pressed]="userId() === null" (click)="pickStaff(null)">
+            Cualquiera
+          </button>
+          @for (p of staff(); track p.id) {
+            <button type="button" class="opt chip" [class.selected]="userId() === p.id" [attr.aria-pressed]="userId() === p.id" (click)="pickStaff(p.id)">
+              {{ p.name }}
+            </button>
+          }
+        </div>
+      }
+
+      <h2 class="section-title">Día</h2>
+      <div class="days">
+        @for (d of days(); track d.value) {
+          <button type="button" class="opt day" [class.selected]="d.value === date()" [attr.aria-pressed]="d.value === date()" [disabled]="d.closed" (click)="pickDay(d)">
+            <span class="day-top">{{ d.top }}</span>
+            <span class="day-num">{{ d.day }}</span>
+            <span class="day-bottom">{{ d.closed ? 'Cerrado' : '' }}</span>
+          </button>
+        }
+      </div>
+
+      <h2 class="section-title">Hora</h2>
+      @if (!serviceId()) {
+        <p class="hint">Elige primero el servicio.</p>
+      } @else if (loadingSlots()) {
+        <div class="center"><ion-spinner name="dots"></ion-spinner></div>
+      } @else if (slots().length === 0) {
+        <p class="hint">Ese día ya no hay horarios libres. Prueba con otro día.</p>
+      } @else {
+        <div class="slots">
+          @for (t of slots(); track t) {
+            <button type="button" class="opt slot" [class.selected]="t === time()" [attr.aria-pressed]="t === time()" (click)="time.set(t)">{{ t }}</button>
+          }
+        </div>
+      }
+
+      <ion-item class="notes" lines="none">
+        <ion-textarea
+          label="Notas (opcional)"
+          labelPlacement="floating"
+          maxlength="255"
+          [autoGrow]="true"
+          placeholder="Ej. son 3 juegos de 50 hojas"
+          [ngModel]="notes()"
+          (ngModelChange)="notes.set($event ?? '')"
+        ></ion-textarea>
+      </ion-item>
+
+      @if (error()) {
+        <ion-text color="danger">
+          <p class="message">{{ error() }}</p>
+        </ion-text>
+      }
+    }
+  </div>
+</ion-content>
+
+@if (!noSchedule()) {
+  <ion-footer class="ion-no-border">
+    <ion-toolbar>
+      <div class="summary">
+        @if (selectedService(); as s) {
+          <strong>{{ s.name }}</strong>
+          <span><span class="cap">{{ date() | date: "EEE d 'de' MMM" }}</span>{{ time() ? ' · ' + time() : ' · elige la hora' }}</span>
+        } @else {
+          <span>Elige el servicio, el día y la hora</span>
+        }
+      </div>
+      <ion-button expand="block" [disabled]="!time() || saving()" (click)="book()">
+        {{ saving() ? 'Apartando…' : 'Apartar cita' }}
+      </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+}

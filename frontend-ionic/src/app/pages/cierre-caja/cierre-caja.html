@@ -1,0 +1,211 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Cierre de Caja</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Corte del turno: fondo inicial, ventas por método de pago, gastos y conteo físico</p>
+
+  <ion-item>
+    <ion-input
+      type="date"
+      label="Fecha"
+      labelPlacement="floating"
+      [max]="today"
+      [ngModel]="date()"
+      (ngModelChange)="onDateChange($event)"
+    ></ion-input>
+  </ion-item>
+
+  <ion-list lines="full" class="summary-list">
+    <ion-item>
+      <ion-label>Fondo inicial</ion-label>
+      <div slot="end" class="stat-end">
+        <span class="stat-value">
+          {{ summary()?.opening_amount != null ? '$' + summary()!.opening_amount!.toFixed(2) : '—' }}
+        </span>
+        @if ((summary()?.opening_amount == null || auth.isAdmin()) && !editingOpening()) {
+          <ion-button fill="clear" size="small" (click)="startEditOpening()">
+            {{ summary()?.opening_amount == null ? 'Registrar' : 'Editar' }}
+          </ion-button>
+        }
+      </div>
+    </ion-item>
+    <ion-item>
+      <ion-label>Efectivo</ion-label>
+      <ion-note slot="end">${{ (summary()?.cash_sales ?? 0).toFixed(2) }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-label>Tarjeta</ion-label>
+      <ion-note slot="end">${{ (summary()?.card_sales ?? 0).toFixed(2) }}</ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-label>Transferencia</ion-label>
+      <ion-note slot="end">${{ (summary()?.transfer_sales ?? 0).toFixed(2) }}</ion-note>
+    </ion-item>
+  </ion-list>
+
+  @if (editingOpening()) {
+    <div class="edit-opening-box">
+      <ion-item>
+        <ion-input
+          type="number"
+          min="0"
+          step="0.01"
+          [label]="
+            summary()?.opening_amount == null
+              ? 'Fondo con el que se abrió la caja hoy'
+              : 'Corregir fondo inicial de este día'
+          "
+          labelPlacement="floating"
+          [ngModel]="openingEditValue()"
+          (ngModelChange)="openingEditValue.set($event)"
+        ></ion-input>
+      </ion-item>
+      <div class="edit-actions">
+        <ion-button [disabled]="savingOpeningEdit()" (click)="saveOpeningEdit()">
+          {{ savingOpeningEdit() ? 'Guardando…' : 'Guardar' }}
+        </ion-button>
+        <ion-button fill="clear" (click)="cancelEditOpening()">Cancelar</ion-button>
+      </div>
+    </div>
+  }
+
+  @if (summary()?.closing; as c) {
+    <p class="closed-banner">
+      ✓ Este día ya se cerró — {{ c.creator?.name ?? '—' }} · {{ c.created_at | date: 'HH:mm' }} · Diferencia:
+      {{ +c.difference >= 0 ? '+' : '' }}${{ c.difference }}
+    </p>
+  }
+
+  @if (summary() && summary()?.opening_amount == null) {
+    <p class="error">
+      Este día no tiene fondo inicial registrado — hace falta indicarlo al iniciar sesión (te lo pide
+      automáticamente) antes de poder cerrar la caja. También puedes registrarlo aquí mismo con "Registrar",
+      arriba.
+    </p>
+  }
+
+  @if (!summary()?.closing) {
+    <div class="expenses">
+      <h3 class="section-title">Gastos / retiros de efectivo</h3>
+      @if (expenses().length > 0) {
+        <ion-list class="expense-list" lines="full">
+          @for (e of expenses(); track $index) {
+            <ion-item>
+              <ion-label>{{ e.description }}</ion-label>
+              <ion-note slot="end">${{ e.amount.toFixed(2) }}</ion-note>
+              <ion-button slot="end" fill="clear" color="medium" (click)="removeExpense($index)">
+                <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      }
+      <div class="expense-add">
+        <ion-item>
+          <ion-input
+            label="Descripción"
+            labelPlacement="floating"
+            placeholder="Ej. compra de bolsas"
+            [ngModel]="newExpenseDesc()"
+            (ngModelChange)="newExpenseDesc.set($event)"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            type="number"
+            min="0"
+            step="0.01"
+            label="Monto"
+            labelPlacement="floating"
+            placeholder="Monto"
+            [ngModel]="newExpenseAmount()"
+            (ngModelChange)="newExpenseAmount.set($event)"
+          ></ion-input>
+        </ion-item>
+        <ion-button expand="block" fill="outline" (click)="addExpense()">+ Agregar</ion-button>
+      </div>
+    </div>
+
+    <ion-item>
+      <ion-input
+        type="number"
+        min="0"
+        step="0.01"
+        label="Efectivo contado en caja"
+        labelPlacement="floating"
+        [ngModel]="finalCount()"
+        (ngModelChange)="finalCount.set($event)"
+      ></ion-input>
+    </ion-item>
+
+    <div class="totals-preview">
+      <div class="tp-row">
+        <span>Efectivo esperado en caja</span>
+        <span>${{ expectedCash().toFixed(2) }}</span>
+      </div>
+      <div class="tp-row" [class.positive]="difference() >= 0" [class.negative]="difference() < 0">
+        <span>Diferencia</span>
+        <span>{{ difference() >= 0 ? '+' : '' }}${{ difference().toFixed(2) }}</span>
+      </div>
+    </div>
+  }
+
+  <div class="form-actions">
+    <ion-button
+      expand="block"
+      class="save-btn"
+      [disabled]="saving() || summary()?.opening_amount == null || !!summary()?.closing"
+      (click)="save()"
+    >
+      {{ summary()?.closing ? 'Caja ya cerrada' : saving() ? 'Guardando…' : 'Cerrar caja' }}
+    </ion-button>
+    @if (saved()) {
+      <span class="saved-hint">✓ Corte guardado</span>
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  <h2 class="section-title">{{ auth.isAdmin() ? 'Cortes registrados' : 'Mis cortes' }}</h2>
+
+  @if (!loadingList()) {
+    @if (list().length === 0) {
+      <p class="empty-hint">Sin cortes registrados todavía.</p>
+    } @else {
+      <ion-list class="closing-list">
+        @for (c of list(); track c.id) {
+          <ion-item lines="full">
+            <ion-label class="ion-text-wrap">
+              <h3>
+                {{ c.date }}
+                <span class="c-diff" [class.positive]="+c.difference >= 0" [class.negative]="+c.difference < 0">
+                  {{ +c.difference >= 0 ? '+' : '' }}${{ c.difference }}
+                </span>
+              </h3>
+              <p>{{ c.creator?.name ?? '—' }} · {{ c.created_at | date: 'HH:mm' }}</p>
+              <p class="c-detail">
+                Fondo: ${{ c.opening_amount }} · Efectivo: ${{ c.cash_sales }} · Tarjeta: ${{ c.card_sales }} ·
+                Transferencia: ${{ c.transfer_sales }} · Gastos: ${{ c.expenses_total }} · Conteo: ${{ c.final_count }}
+              </p>
+              @if (c.expenses.length > 0) {
+                <div class="c-expenses">
+                  @for (e of c.expenses; track $index) {
+                    <ion-chip [outline]="true" color="medium">{{ e.description }}: ${{ e.amount }}</ion-chip>
+                  }
+                </div>
+              }
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  }
+</ion-content>

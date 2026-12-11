@@ -1,0 +1,77 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Dulcería y Calcetería</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar…"
+      [value]="search()"
+      (ionInput)="search.set($event.detail.value ?? '')"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Ventana exclusiva de dulces, refrescos, galletas y calcetas escolares</p>
+
+  @if (bestSellers().length > 0) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Más vendidos</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ul class="best-sellers-list">
+          @for (b of bestSellers(); track b.id) {
+            <li>
+              <span class="bs-name">{{ b.name }}</span>
+              <div class="bs-bar-track">
+                <div class="bs-bar" [style.width.%]="(b.total_quantity / maxBestSellerQty()) * 100"></div>
+              </div>
+              <span class="bs-qty">{{ b.total_quantity }}</span>
+            </li>
+          }
+        </ul>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <ion-item>
+    <ion-select
+      label="Ventana"
+      labelPlacement="floating"
+      [value]="deptFilter()"
+      (ionChange)="deptFilter.set($any($event.detail.value))"
+    >
+      <ion-select-option value="todos">Todo</ion-select-option>
+      <ion-select-option value="consumibles">Solo dulcería</ion-select-option>
+      <ion-select-option value="calceteria">Solo calcetería</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  @if (!loading()) {
+    @if (filtered().length === 0) {
+      <p class="empty-hint ion-padding">Sin productos en esta ventana todavía.</p>
+    } @else {
+      <ion-list>
+        @for (p of filtered(); track p.id) {
+          <ion-item>
+            @if (p.image_url) {
+              <ion-thumbnail slot="start"><img [src]="photoUrl(p)" alt="" loading="lazy" /></ion-thumbnail>
+            } @else {
+              <ion-thumbnail slot="start" class="thumb-empty"></ion-thumbnail>
+            }
+            <ion-label>
+              <h2>{{ p.name }}</h2>
+              <p>{{ p.category?.name }}</p>
+              <p>${{ p.sale_price }} · Stock: {{ p.stock }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="statusColor(status(p))">{{ statusLabel(status(p)) }}</ion-badge>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  }
+</ion-content>

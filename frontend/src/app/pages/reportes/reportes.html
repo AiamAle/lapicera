@@ -1,0 +1,130 @@
+<div class="reportes">
+  <h1>Reportes</h1>
+  <p class="subtitle">Vista general del negocio</p>
+
+  <div class="charts-grid">
+      <div class="chart-card">
+        <h2>Ventas de los últimos 30 días</h2>
+        @if (salesBarChart().length === 0) {
+          <p class="empty-hint">Sin ventas todavía.</p>
+        } @else {
+          <div class="bar-chart">
+            @for (bar of salesBarChart(); track $index) {
+              <div class="bar-col">
+                <div class="bar-track">
+                  <div class="bar" [style.height.%]="bar.heightPct" [title]="'$' + bar.value.toFixed(2)"></div>
+                </div>
+                @if ($index % 5 === 0) {
+                  <div class="bar-label">{{ bar.label }}</div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="chart-card">
+        <h2>Ventas por método de pago (30 días)</h2>
+        @if (paymentDonut().length === 0) {
+          <p class="empty-hint">Sin ventas todavía.</p>
+        } @else {
+          <div class="donut-wrap">
+            <svg viewBox="0 0 42 42" class="donut">
+              <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="#e2e8f0" stroke-width="6" />
+              <g transform="rotate(-90 21 21)">
+                @for (seg of paymentDonut(); track seg.label) {
+                  @if (seg.count > 0) {
+                    <circle
+                      cx="21" cy="21" r="15.91549430918954" fill="transparent"
+                      [attr.stroke]="seg.color"
+                      stroke-width="6"
+                      [attr.stroke-dasharray]="seg.dash + ' ' + (100 - seg.dash)"
+                      [attr.stroke-dashoffset]="seg.offset"
+                    />
+                  }
+                }
+              </g>
+            </svg>
+            <ul class="donut-legend">
+              @for (seg of paymentDonut(); track seg.label) {
+                <li>
+                  <span class="dot" [style.background]="seg.color"></span>
+                  {{ seg.label }}: ${{ seg.total.toFixed(2) }} ({{ seg.count }})
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <div class="chart-card">
+        <h2>Productos más vendidos</h2>
+        @if (bestSellers().length === 0) {
+          <p class="empty-hint">Sin ventas todavía.</p>
+        } @else {
+          <ul class="rank-list">
+            @for (b of bestSellers(); track b.id) {
+              <li>
+                <span class="r-name">{{ b.name }}</span>
+                <div class="r-bar-track">
+                  <div class="r-bar" [style.width.%]="(b.total_quantity / maxBestSellerQty()) * 100"></div>
+                </div>
+                <span class="r-qty">{{ b.total_quantity }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="chart-card">
+        <h2>Compras a proveedores este año (16% vs 0%)</h2>
+        @if (supplierBars().length === 0) {
+          <p class="empty-hint">Sin compras registradas este año.</p>
+        } @else {
+          <ul class="rank-list suppliers">
+            @for (s of supplierBars(); track s.name) {
+              <li>
+                <span class="r-name">{{ s.name }}</span>
+                <div class="r-bar-track stacked">
+                  <div class="r-bar rate16" [style.width.%]="s.pct16"></div>
+                  <div class="r-bar rate0" [style.width.%]="s.pct0"></div>
+                </div>
+                <span class="r-qty">${{ s.total.toFixed(0) }}</span>
+              </li>
+            }
+          </ul>
+          <div class="legend-inline">
+            <span><span class="dot" style="background:#2563eb"></span> Tasa 16%</span>
+            <span><span class="dot" style="background:#94a3b8"></span> Tasa 0%</span>
+          </div>
+        }
+      </div>
+
+      <div class="chart-card wide">
+        <h2>Top Vendedores</h2>
+        <div class="period-toggle">
+          <button [class.active]="sellerPeriod() === 'today'" (click)="setSellerPeriod('today')">Hoy</button>
+          <button [class.active]="sellerPeriod() === 'week'" (click)="setSellerPeriod('week')">Últimos 7 días</button>
+          <button [class.active]="sellerPeriod() === 'month'" (click)="setSellerPeriod('month')">Últimos 30 días</button>
+          <button [class.active]="sellerPeriod() === 'all'" (click)="setSellerPeriod('all')">Todo</button>
+        </div>
+        @if (sellerError()) {
+          <p class="empty-hint error">No se pudo cargar el ranking. Intenta de nuevo en unos segundos.</p>
+        } @else if (sellerRows().length === 0) {
+          <p class="empty-hint">Sin ventas en este periodo.</p>
+        } @else {
+          <ul class="rank-list">
+            @for (r of sellerRows(); track r.id; let i = $index) {
+              <li>
+                <span class="r-name">{{ medal(i) }} {{ r.name }}</span>
+                <div class="r-bar-track">
+                  <div class="r-bar" [style.width.%]="(r.total / maxSellerTotal()) * 100"></div>
+                </div>
+                <span class="r-qty">${{ r.total.toFixed(0) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+  </div>
+</div>

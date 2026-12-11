@@ -1,0 +1,276 @@
+@if (completedSale(); as sale) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+      <ion-title>Venta cobrada</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <div class="ticket-screen">
+      <app-ticket [sale]="sale" />
+      <ion-button class="no-print" expand="block" (click)="newSale()">+ Nueva venta</ion-button>
+    </div>
+  </ion-content>
+} @else {
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+      <ion-title>Punto de Venta</ion-title>
+      <ion-buttons slot="end">
+        <!-- Solo el ícono (el mismo de «Suspender»): con el texto, en iPhone se encimaba con el título. -->
+        <ion-button routerLink="/suspendidas" aria-label="Ventas suspendidas" title="Ventas suspendidas">
+          <ion-icon slot="start" name="pause-circle-outline"></ion-icon>
+          @if (heldSalesCount() > 0) {
+            <ion-badge slot="end" color="danger">{{ heldSalesCount() }}</ion-badge>
+          }
+        </ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+    <ion-toolbar>
+      <ion-searchbar
+        placeholder="Buscar por nombre o escanear código de barras…"
+        [value]="searchTerm()"
+        (ionInput)="onSearchInput($event.detail.value ?? '')"
+        (keydown.enter)="onSearchEnter()"
+      ></ion-searchbar>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="pos-content ion-padding">
+    @if (searchResults().length > 0) {
+      <ion-list>
+        @for (product of searchResults(); track product.id) {
+          <ion-item button [disabled]="product.stock < 1" (click)="addToCart(product)">
+            @if (product.image_url) {
+              <ion-thumbnail slot="start">
+                <img [src]="photoUrl(product)" alt="" loading="lazy" />
+              </ion-thumbnail>
+            } @else {
+              <ion-thumbnail slot="start" class="thumb-empty"></ion-thumbnail>
+            }
+            <ion-label>
+              <h3>{{ product.name }}</h3>
+              <p>{{ product.category?.name }} · Stock: {{ product.stock }}</p>
+            </ion-label>
+            <ion-note slot="end" color="primary">${{ product.sale_price }}</ion-note>
+            <ion-icon slot="end" name="add-circle-outline" color="primary"></ion-icon>
+          </ion-item>
+        }
+      </ion-list>
+    } @else if (searchTerm().trim().length > 0) {
+      <p class="empty-hint">Sin resultados para "{{ searchTerm() }}".</p>
+    }
+
+    <h2 class="section-title">Carrito de venta</h2>
+
+    @if (cart().length === 0) {
+      <p class="card empty-hint">Agrega productos para empezar la venta.</p>
+    } @else {
+      <ion-list (focusin)="onFocusIn($event)">
+        @for (line of cart(); track line.productId) {
+          <ion-item lines="none">
+            <ion-label>
+              <h3>{{ line.name }}{{ line.taxRate > 0 ? ' · IVA' : '' }}</h3>
+              <p>${{ (line.unitPrice * line.quantity).toFixed(2) }}</p>
+            </ion-label>
+            <div class="l-qty" slot="end">
+              <ion-button fill="clear" size="small" (click)="setQuantity(line.productId, line.quantity - 1)">
+                <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
+              </ion-button>
+              <input
+                type="number"
+                class="qty-input"
+                min="1"
+                [max]="line.stock"
+                [value]="line.quantity"
+                (change)="setQuantity(line.productId, $any($event.target).valueAsNumber)"
+              />
+              <ion-button
+                fill="clear"
+                size="small"
+                [disabled]="line.quantity >= line.stock"
+                (click)="setQuantity(line.productId, line.quantity + 1)"
+              >
+                <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" color="medium" (click)="removeLine(line.productId)">
+                <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-item>
+          <div class="l-discount">
+            <span class="l-discount-label">
+              Descuento: {{ line.discountPercent }}%
+              @if (line.discountPercent > 0) {
+                (-${{ ((line.unitPrice * line.quantity * line.discountPercent) / 100).toFixed(2) }})
+              }
+            </span>
+            <ion-range
+              min="0"
+              max="100"
+              [value]="line.discountPercent"
+              (ionInput)="setDiscount(line.productId, $any($event.detail.value))"
+            ></ion-range>
+          </div>
+        }
+      </ion-list>
+    }
+
+    <h2 class="section-title">Cliente</h2>
+    <div class="card customer-box">
+      @if (selectedCustomer(); as customer) {
+        <ion-chip color="primary">
+          <ion-label>{{ customer.name }} · {{ customer.customer_number }}</ion-label>
+          <ion-icon name="close-outline" (click)="clearCustomer()"></ion-icon>
+        </ion-chip>
+        @if (loyaltyBalance(); as balance) {
+          <ion-item lines="none" class="loyalty-toggle">
+            <ion-checkbox
+              [disabled]="balance.available <= 0"
+              [checked]="applyLoyaltyDiscount()"
+              (ionChange)="applyLoyaltyDiscount.set($event.detail.checked)"
+            >
+              Aplicar descuento por promoción (disponible: ${{ balance.available.toFixed(2) }})
+            </ion-checkbox>
+          </ion-item>
+          @if (balance.membership; as m) {
+            <ion-item lines="none">
+              <ion-label color="success" class="ion-text-wrap">
+                Membresía {{ m.plan?.name }}: {{ membershipDiscount() }}% de descuento en cada producto · vence {{ m.ends_on }}
+              </ion-label>
+            </ion-item>
+          }
+        }
+      } @else {
+        <ion-item lines="none">
+          <ion-input
+            label="Cliente frecuente (opcional)"
+            labelPlacement="floating"
+            placeholder="Nombre o número…"
+            [value]="customerSearchTerm()"
+            (ionInput)="onCustomerSearchInput($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+        @if (customerResults().length > 0) {
+          <ion-list class="customer-results">
+            @for (c of customerResults(); track c.id) {
+              <ion-item button (click)="selectCustomer(c)">
+                <ion-label>{{ c.name }}</ion-label>
+                <ion-note slot="end">{{ c.customer_number }}</ion-note>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      }
+    </div>
+
+    <h2 class="section-title">Cobro</h2>
+    <div class="card totals">
+      <div class="t-line"><span>Subtotal</span><span>${{ subtotal().toFixed(2) }}</span></div>
+      @if (taxPreview() > 0) {
+        <div class="t-line"><span>IVA incluido</span><span>${{ taxPreview().toFixed(2) }}</span></div>
+      }
+      @if (productDiscountPreview() > 0) {
+        <div class="t-line discount">
+          <span>Descuento por producto</span><span>-${{ productDiscountPreview().toFixed(2) }}</span>
+        </div>
+      }
+      @if (discountPreview() > 0) {
+        <div class="t-line discount">
+          <span>Descuento por promoción</span><span>-${{ discountPreview().toFixed(2) }}</span>
+        </div>
+      }
+      <div class="t-line total"><strong>Total</strong><strong>${{ total().toFixed(2) }}</strong></div>
+
+      @if (paymentMethod() === 'efectivo') {
+        <ion-item lines="none" class="received-item">
+          <ion-input
+            type="number"
+            min="0"
+            step="0.01"
+            label="Dinero recibido"
+            labelPlacement="floating"
+            [value]="amountReceived()"
+            (ionInput)="amountReceived.set($event.detail.value ? +$event.detail.value : null)"
+          ></ion-input>
+        </ion-item>
+        @if (change(); as c) {
+          <div class="change" [class.negative]="c < 0">Cambio: ${{ c.toFixed(2) }}</div>
+        }
+      }
+
+      <ion-segment [value]="paymentMethod()" (ionChange)="selectPaymentMethod($any($event.detail.value))">
+        <ion-segment-button value="efectivo">
+          <ion-label>Efectivo</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="tarjeta">
+          <ion-label>Tarjeta</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="transferencia">
+          <ion-label>Transferencia</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      @if (errorMessage()) {
+        <p class="error">{{ errorMessage() }}</p>
+      }
+    </div>
+  </ion-content>
+
+  <ion-footer>
+    <div class="action-buttons ion-padding">
+      <ion-button fill="outline" [disabled]="cart().length === 0" (click)="openSuspendForm()">
+        <ion-icon slot="start" name="pause-circle-outline"></ion-icon>
+        Suspender
+      </ion-button>
+      <ion-button expand="block" class="checkout-btn" [disabled]="submitting()" (click)="checkout()">
+        {{ submitting() ? 'Cobrando…' : 'Cobrar Venta' }}
+      </ion-button>
+    </div>
+  </ion-footer>
+
+  <ion-modal [isOpen]="showSuspendForm()" (didDismiss)="cancelSuspendForm()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Suspender venta</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cancelSuspendForm()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input
+            label="Nombre/referencia del cliente"
+            labelPlacement="floating"
+            placeholder="Ej. Juan (WhatsApp)"
+            [value]="suspendReferenceName()"
+            (ionInput)="suspendReferenceName.set($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Nota (opcional)"
+            labelPlacement="floating"
+            placeholder="Ej. pasa por la tarde"
+            [value]="suspendNote()"
+            (ionInput)="suspendNote.set($event.detail.value ?? '')"
+          ></ion-input>
+        </ion-item>
+        <ion-button
+          expand="block"
+          class="ion-margin-top"
+          [disabled]="suspending() || !suspendReferenceName().trim()"
+          (click)="confirmSuspend()"
+        >
+          {{ suspending() ? 'Guardando…' : 'Confirmar' }}
+        </ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+}

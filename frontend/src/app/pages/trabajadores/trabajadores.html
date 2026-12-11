@@ -1,0 +1,82 @@
+<div class="trabajadores">
+  <h1>Trabajadores</h1>
+  <p class="subtitle">Usuarios que pueden iniciar sesión en el sistema</p>
+
+  <div class="grid">
+    <section class="list-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of workers(); track w.id) {
+            <tr [class.selected]="editingId() === w.id" (click)="selectWorker(w)">
+              <td class="name">{{ w.name }}</td>
+              <td>{{ w.username }}</td>
+              <td>{{ w.role === 'admin' ? 'Administración' : 'Cajero' }}</td>
+              <td><span class="badge" [class.inactive]="!w.active">{{ w.active ? 'Activo' : 'Inactivo' }}</span></td>
+              <td>
+                @if (w.id !== auth.user()?.id) {
+                  <button
+                    class="toggle-btn"
+                    [class.reactivate]="!w.active"
+                    (click)="toggleActive(w); $event.stopPropagation()"
+                  >
+                    {{ w.active ? 'Desactivar' : 'Reactivar' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="form-panel">
+      <h2>{{ editingId() ? 'Editar trabajador' : 'Registrar trabajador' }}</h2>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label>
+          Nombre completo
+          <input type="text" formControlName="name" />
+        </label>
+
+        <div class="row">
+          <label>
+            Usuario
+            <input type="text" formControlName="username" autocomplete="off" />
+          </label>
+          <label>
+            Rol
+            <select formControlName="role">
+              <option value="cajero">Cajero</option>
+              <option value="admin">Administración</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          {{ editingId() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+          <input type="password" formControlName="password" autocomplete="new-password" />
+        </label>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() }}</p>
+        }
+
+        <div class="actions">
+          <button type="submit" class="save-btn" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="cancel-btn" (click)="newWorker()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<ion-split-pane contentId="main-content" when="md">
+  <ion-menu contentId="main-content" class="no-print">
+    <ion-header>
+      <ion-toolbar>
+        <div class="brand">
+          @if (logoSrc(); as src) {
+            <img class="brand-logo" [src]="src" alt="" />
+          } @else {
+            <span class="brand-icon">✎</span>
+          }
+          <div>
+            <div class="brand-name">{{ auth.user()?.business?.name ?? 'Lapicera' }}</div>
+            <div class="brand-sub">LAPICERA POS</div>
+          </div>
+        </div>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <ion-list lines="none">
+        @if (auth.isAdmin()) {
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item routerLink="/inicio" routerLinkActive="selected" button [detail]="false">
+              <ion-icon slot="start" name="home-outline"></ion-icon>
+              <ion-label>Inicio</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        }
+        <ion-menu-toggle [autoHide]="false">
+          <ion-item routerLink="/agenda" routerLinkActive="selected" button [detail]="false">
+            <ion-icon slot="start" name="calendar-outline"></ion-icon>
+            <ion-label>Agenda</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        @for (group of visibleGroups(); track group.key) {
+          <ion-item button [detail]="false" (click)="toggleGroup(group.key)" class="nav-group-header">
+            <ion-icon slot="start" [name]="group.icon"></ion-icon>
+            <ion-label>{{ group.label }}</ion-label>
+            <ion-icon
+              slot="end"
+              [name]="isCollapsed(group.key) ? 'chevron-forward-outline' : 'chevron-down-outline'"
+            ></ion-icon>
+          </ion-item>
+
+          @if (!isCollapsed(group.key)) {
+            @for (item of group.children; track item.path) {
+              <ion-menu-toggle [autoHide]="false">
+                <ion-item [routerLink]="item.path" routerLinkActive="selected" button [detail]="false" class="nav-child">
+                  <ion-label>{{ item.label }}</ion-label>
+                </ion-item>
+              </ion-menu-toggle>
+            }
+          }
+        }
+
+        @if (auth.isAdmin()) {
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item routerLink="/reportes" routerLinkActive="selected" button [detail]="false">
+              <ion-icon slot="start" name="bar-chart-outline"></ion-icon>
+              <ion-label>Reportes</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+          <ion-menu-toggle [autoHide]="false">
+            <ion-item routerLink="/mi-negocio" routerLinkActive="selected" button [detail]="false">
+              <ion-icon slot="start" name="storefront-outline"></ion-icon>
+              <ion-label>Mi negocio</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        }
+      </ion-list>
+    </ion-content>
+
+    <ion-footer>
+      <div class="user-box">
+        <div class="user-name">{{ auth.user()?.name }}</div>
+        <div class="user-role">{{ auth.isAdmin() ? 'Administrador' : 'Cajero' }}</div>
+        <!-- Fase 8: avisos push en este celular (citas nuevas, existencias, avisos de trabajadores). -->
+        @if (auth.user()?.push_key; as key) {
+          @switch (push.state()) {
+            @case ('off') {
+              <ion-button expand="block" size="small" [disabled]="enablingPush()" (click)="enablePush(key)">
+                <ion-icon slot="start" name="notifications-outline"></ion-icon>
+                {{ enablingPush() ? 'Activando…' : 'Activar avisos' }}
+              </ion-button>
+            }
+            @case ('blocked') {
+              <p class="push-hint">Bloqueaste los avisos. Permítelos en los ajustes del navegador para esta página.</p>
+            }
+            @case ('on') {
+              <p class="push-hint"><ion-icon name="checkmark-circle-outline"></ion-icon> Avisos activados en este celular</p>
+            }
+          }
+        }
+        <ion-button expand="block" fill="outline" color="medium" (click)="logout()">
+          <ion-icon slot="start" name="log-out-outline"></ion-icon>
+          Cerrar sesión
+        </ion-button>
+      </div>
+    </ion-footer>
+  </ion-menu>
+
+  <ion-router-outlet id="main-content"></ion-router-outlet>
+</ion-split-pane>
+
+<ion-modal [isOpen]="showOpeningPrompt()" [backdropDismiss]="false">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>¿Con cuánto se abrió la caja hoy?</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <p class="modal-hint">
+        Se pregunta una sola vez al día — con esto ya no hace falta anotarlo de nuevo al cerrar la
+        caja.
+      </p>
+      @if (openingSaveError()) {
+        <p class="modal-error">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</p>
+      }
+      <ion-item>
+        <ion-input
+          type="number"
+          min="0"
+          step="0.01"
+          label="Fondo inicial"
+          labelPlacement="floating"
+          [ngModel]="openingAmountInput()"
+          (ngModelChange)="openingAmountInput.set($event)"
+        ></ion-input>
+      </ion-item>
+      <ion-button
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="savingOpening() || openingAmountInput() === null"
+        (click)="saveOpening()"
+      >
+        {{ savingOpening() ? 'Guardando…' : 'Guardar' }}
+      </ion-button>
+      <ion-button expand="block" fill="clear" (click)="dismissOpeningPrompt()">Ahora no</ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>

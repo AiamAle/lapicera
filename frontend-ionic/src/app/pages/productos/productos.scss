@@ -1,0 +1,63 @@
+.thumb-empty {
+  --border-radius: 8px;
+  background: var(--ion-color-light);
+  border: 1px dashed var(--ion-color-medium);
+}
+
+ion-item.selected {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 4px 12px;
+}
+
+.photo-preview {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-light-shade, #e2e8f0);
+}
+
+.error {
+  font-size: 0.85rem;
+  margin: 4px 4px 0;
+}
+
+.import-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 4px 12px;
+}
+
+.import-summary {
+  margin: 4px 8px;
+  font-size: 0.9rem;
+}
+
+.import-errors {
+  ion-label {
+    font-size: 0.85rem;
+  }
+}
+
+.category-manager {
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  padding: 8px 0 4px;
+  margin: 0 4px 12px;
+}
+
+.cm-list {
+  max-height: 220px;
+  overflow-y: auto;
+
+  ion-label {
+    font-size: 0.85rem;
+  }
+}

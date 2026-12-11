@@ -1,0 +1,69 @@
+.subtitle {
+  margin: 0 0 16px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.date-filter {
+  margin-bottom: 8px;
+  max-width: 320px;
+}
+
+.export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.s-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+ion-item.cancelada {
+  opacity: 0.6;
+}
+
+.detail-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.cancelled-note {
+  color: var(--ion-color-danger);
+  font-weight: 600;
+  text-align: center;
+}
+
+.cancel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+}
+
+.cancel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 0.85rem;
+}

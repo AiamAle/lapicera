@@ -1,0 +1,89 @@
+<div class="ticket-wrap">
+  <p class="preview-label no-print">Vista previa del ticket</p>
+
+  <div class="ticket">
+    @if (hasPrinted()) {
+      <p class="copy-label">— Copia —</p>
+    }
+    <p class="notice">
+      Por favor revise su mercancía al momento de la compra — no se aceptan cambios ni devoluciones.
+      ¡Gracias por su preferencia!
+    </p>
+    @if (logoSrc(); as src) {
+      <img class="store-logo" [src]="src" alt="" />
+    }
+    <h2>{{ store()?.name }}</h2>
+    <p class="store-info">
+      @if (store()?.address) {
+        {{ store()?.address }}<br />
+      }
+      @if (store()?.phone) {
+        Tel: {{ store()?.phone }}
+      }
+      @if (store()?.rfc) {
+        <br />RFC: {{ store()?.rfc }}
+      }
+    </p>
+
+    <hr />
+
+    <p>
+      Ticket #: {{ sale().folio }}<br />
+      Fecha: {{ sale().created_at | date: 'dd/MM/yyyy' }} - Hora: {{ sale().created_at | date: 'HH:mm' }}<br />
+      Cajero: {{ sale().user?.name ?? '—' }}
+      @if (sale().customer; as customer) {
+        <br />Cliente: {{ customer.name }} ({{ customer.customer_number }})
+      }
+    </p>
+
+    <hr />
+
+    <div class="line header-row">
+      <span>Cant. Producto</span>
+      <span>Importe</span>
+    </div>
+    @for (item of sale().items; track item.id) {
+      <div class="line">
+        <span>
+          {{ item.quantity }} x {{ item.product_name }}{{ +item.tax_rate > 0 ? ' · IVA' : '' }}
+          {{ +item.discount_percent > 0 ? ' · ' + item.discount_percent + '% desc.' : '' }}
+        </span>
+        <span>{{ '$' + (+item.subtotal - +item.discount_amount).toFixed(2) }}</span>
+      </div>
+    }
+
+    <hr />
+
+    <p class="item-count">No. de artículos: {{ itemCount() }}</p>
+
+    <div class="totals-block">
+      <div class="line"><span>Subtotal</span><span>{{ '$' + sale().subtotal }}</span></div>
+      @if (+sale().tax_total > 0) {
+        <div class="line"><span>IVA 16% incluido</span><span>{{ '$' + sale().tax_total }}</span></div>
+      }
+      @if (+sale().wholesale_discount_total > 0) {
+        <div class="line"><span>Descuento por producto</span><span>-{{ '$' + sale().wholesale_discount_total }}</span></div>
+      }
+      @if (+sale().discount_total > 0) {
+        <div class="line"><span>Descuento por promoción</span><span>-{{ '$' + sale().discount_total }}</span></div>
+      }
+      <div class="line total"><strong>Total</strong><strong>{{ '$' + sale().total }}</strong></div>
+
+      <hr />
+
+      <div class="line"><span>Método de pago</span><span>{{ paymentLabel(sale().payment_method) }}</span></div>
+      @if (sale().amount_received) {
+        <div class="line"><span>Pago con</span><span>{{ '$' + sale().amount_received }}</span></div>
+        <div class="line"><span>Su cambio</span><span>{{ '$' + sale().change_given }}</span></div>
+      }
+    </div>
+
+    <hr />
+
+    <p class="thanks">¡Gracias por su compra!</p>
+  </div>
+
+  <div class="actions no-print">
+    <button (click)="print()">{{ hasPrinted() ? 'Imprimir copia' : 'Imprimir' }}</button>
+  </div>
+</div>

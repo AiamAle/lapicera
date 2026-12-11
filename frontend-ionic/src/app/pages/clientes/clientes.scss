@@ -1,0 +1,66 @@
+.subtitle {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+ion-item.selected {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 0.85rem;
+}
+
+.balance-card {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ion-color-light-shade, #e2e8f0);
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+  }
+}
+
+.b-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: 3px 0;
+  color: var(--ion-color-medium-shade, #475569);
+
+  &.available {
+    color: var(--ion-color-success);
+    font-weight: 600;
+  }
+
+  &.muted {
+    color: var(--ion-color-medium);
+    font-size: 0.8rem;
+  }
+}
+
+.b-note {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.app-hint {
+  margin: 6px 16px 0;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}

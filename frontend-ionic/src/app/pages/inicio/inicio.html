@@ -1,0 +1,165 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Inicio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">
+    {{ auth.isAdmin() ? 'Resumen del negocio' : 'Resumen de hoy' }}
+  </p>
+
+  <div class="kpis">
+    <ion-card class="kpi">
+      <ion-card-content>
+        <div class="kpi-label">Ventas de hoy</div>
+        <div class="kpi-value">${{ ventasHoy().toFixed(2) }}</div>
+      </ion-card-content>
+    </ion-card>
+    <ion-card class="kpi">
+      <ion-card-content>
+        <div class="kpi-label">Número de ventas hoy</div>
+        <div class="kpi-value">{{ numVentasHoy() }}</div>
+      </ion-card-content>
+    </ion-card>
+    <ion-card class="kpi">
+      <ion-card-content>
+        <div class="kpi-label">Ventas suspendidas</div>
+        <div class="kpi-value">{{ suspendidasCount() }}</div>
+      </ion-card-content>
+    </ion-card>
+    <ion-card class="kpi">
+      <ion-card-content>
+        <div class="kpi-label">Productos en catálogo</div>
+        <div class="kpi-value">{{ productosEnCatalogo() }}</div>
+      </ion-card-content>
+    </ion-card>
+    <ion-card class="kpi">
+      <ion-card-content>
+        <div class="kpi-label">Alertas de stock</div>
+        <div class="kpi-value" [class.warn]="alertasStock() > 0">{{ alertasStock() }}</div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div class="quick-links">
+    <ion-button routerLink="/pos" size="small">+ Nueva venta</ion-button>
+    <ion-button routerLink="/inventario" fill="outline" size="small">Ver inventario</ion-button>
+    <ion-button routerLink="/suspendidas" fill="outline" size="small">Ver suspendidas</ion-button>
+    @if (auth.isAdmin()) {
+      <ion-button routerLink="/alertas" fill="outline" size="small">Ver alertas</ion-button>
+      <ion-button routerLink="/trabajadores" fill="outline" size="small">Ver trabajadores</ion-button>
+    }
+    <ion-button routerLink="/ventas" fill="outline" size="small">Ver historial</ion-button>
+  </div>
+
+  @if (!loading()) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Ventas de los últimos 7 días</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @if (barChart().length === 0) {
+          <p class="empty-hint">Sin ventas todavía.</p>
+        } @else {
+          <div class="bar-chart">
+            @for (bar of barChart(); track $index) {
+              <div class="bar-col">
+                <div class="bar-value">${{ bar.value.toFixed(0) }}</div>
+                <div class="bar-track">
+                  <div class="bar" [style.height.%]="bar.heightPct"></div>
+                </div>
+                <div class="bar-label">{{ bar.label }}</div>
+              </div>
+            }
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Ventas por método de pago (30 días)</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @if (paymentDonut().length === 0) {
+          <p class="empty-hint">Sin ventas todavía.</p>
+        } @else {
+          <div class="donut-wrap">
+            <svg viewBox="0 0 42 42" class="donut">
+              <circle
+                cx="21" cy="21" r="15.91549430918954"
+                fill="transparent" stroke="#e2e8f0" stroke-width="6"
+              />
+              <g transform="rotate(-90 21 21)">
+                @for (seg of paymentDonut(); track seg.label) {
+                  @if (seg.count > 0) {
+                    <circle
+                      cx="21" cy="21" r="15.91549430918954" fill="transparent"
+                      [attr.stroke]="seg.color"
+                      stroke-width="6"
+                      [attr.stroke-dasharray]="seg.dash + ' ' + (100 - seg.dash)"
+                      [attr.stroke-dashoffset]="seg.offset"
+                    />
+                  }
+                }
+              </g>
+            </svg>
+            <ul class="donut-legend">
+              @for (seg of paymentDonut(); track seg.label) {
+                <li>
+                  <span class="dot" [style.background]="seg.color"></span>
+                  {{ seg.label }}: ${{ seg.total.toFixed(2) }} ({{ seg.count }})
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Estado del inventario</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        @if (donutTotal() === 0) {
+          <p class="empty-hint">Sin productos registrados.</p>
+        } @else {
+          <div class="donut-wrap">
+            <svg viewBox="0 0 42 42" class="donut">
+              <circle
+                cx="21" cy="21" r="15.91549430918954"
+                fill="transparent" stroke="#e2e8f0" stroke-width="6"
+              />
+              <g transform="rotate(-90 21 21)">
+                @for (seg of donutSegments(); track seg.label) {
+                  @if (seg.count > 0) {
+                    <circle
+                      cx="21" cy="21" r="15.91549430918954" fill="transparent"
+                      [attr.stroke]="seg.color"
+                      stroke-width="6"
+                      [attr.stroke-dasharray]="seg.dash + ' ' + (100 - seg.dash)"
+                      [attr.stroke-dashoffset]="seg.offset"
+                    />
+                  }
+                }
+              </g>
+            </svg>
+            <ul class="donut-legend">
+              @for (seg of donutSegments(); track seg.label) {
+                <li>
+                  <span class="dot" [style.background]="seg.color"></span>
+                  {{ seg.label }}: {{ seg.count }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

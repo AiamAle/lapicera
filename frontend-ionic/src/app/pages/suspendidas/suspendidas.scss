@@ -1,0 +1,115 @@
+.subtitle {
+  color: var(--ion-color-medium);
+  margin-top: 0;
+}
+
+// Mismo patrón que Ventas > Historial (.export-bar en ventas.scss).
+.export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+}
+
+// Solo aparece al imprimir — la pantalla usa el <ion-title> normal del
+// header, que se oculta al imprimir junto con el resto de "no-print".
+.print-title {
+  display: none;
+}
+
+// Lista compacta para papel (a pedido, estilo ticket) — reemplaza a
+// .held-list (tarjetas grandes de pantalla, oculta con "no-print").
+.print-list {
+  display: none;
+}
+
+@media print {
+  .print-title {
+    display: block;
+  }
+  .print-list {
+    display: block;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+  }
+  .print-row {
+    padding: 6px 0;
+    border-bottom: 1px dashed #334155;
+    break-inside: avoid;
+  }
+  .print-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+  }
+  .print-note {
+    font-size: 0.7rem;
+    color: #475569;
+    margin: 2px 0;
+  }
+  .print-item {
+    margin-left: 10px;
+  }
+  .print-meta {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.held-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.held-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.held-total {
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  white-space: nowrap;
+}
+
+.items {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  font-size: 0.9rem;
+  color: var(--ion-color-dark);
+}
+
+.held-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--ion-color-light-shade, #e2e8f0);
+  padding-top: 8px;
+}
+
+.held-meta {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.held-actions {
+  display: flex;
+  gap: 8px;
+
+  ion-button {
+    flex: 1;
+    margin: 0;
+  }
+}

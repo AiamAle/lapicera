@@ -1,0 +1,263 @@
+@if (completedSale(); as sale) {
+  <div class="ticket-screen">
+    <app-ticket [sale]="sale" />
+    <button class="new-sale-btn no-print" (click)="newSale()">+ Nueva venta</button>
+  </div>
+} @else {
+  <div class="pos">
+    <div class="pos-header">
+      <h1>Punto de Venta</h1>
+      <a class="held-link" routerLink="/suspendidas">
+        Ventas suspendidas
+        @if (heldSalesCount() > 0) {
+          <span class="badge">{{ heldSalesCount() }}</span>
+        }
+      </a>
+    </div>
+
+    <div class="pos-grid">
+      <section class="search-panel">
+        <input
+          #searchInputEl
+          class="search-input"
+          type="text"
+          placeholder="Buscar por nombre o escanear código de barras…"
+          [value]="searchTerm()"
+          (input)="onSearchInput($any($event.target).value)"
+          (keydown.enter)="onSearchEnter()"
+        />
+
+        @if (searchResults().length > 0) {
+          <ul class="results">
+            @for (product of searchResults(); track product.id) {
+              <li>
+                @if (product.image_url) {
+                  <img class="thumb" [src]="photoUrl(product)" alt="" loading="lazy" />
+                } @else {
+                  <div class="thumb thumb-empty"></div>
+                }
+                <div class="p-info">
+                  <div class="p-name">{{ product.name }}</div>
+                  <div class="p-meta">{{ product.category?.name }} · Stock: {{ product.stock }}</div>
+                </div>
+                <div class="p-price">${{ product.sale_price }}</div>
+                <button
+                  class="add-btn"
+                  [disabled]="product.stock < 1"
+                  (click)="addToCart(product)"
+                >
+                  +
+                </button>
+              </li>
+            }
+          </ul>
+        } @else if (searchTerm().trim().length > 0) {
+          <p class="empty-hint">Sin resultados para "{{ searchTerm() }}".</p>
+        }
+      </section>
+
+      <aside class="cart-panel">
+        <h2>Carrito de venta</h2>
+
+        @if (cart().length === 0) {
+          <p class="empty-hint">Agrega productos para empezar la venta.</p>
+        } @else {
+          <ul class="cart-lines" (focusin)="onGridFocusIn($event)">
+            @for (line of cart(); track line.productId) {
+              <li>
+                <div class="l-name">{{ line.name }}{{ line.taxRate > 0 ? ' · IVA' : '' }}</div>
+                <div class="l-qty">
+                  <button (click)="setQuantity(line.productId, line.quantity - 1)">-</button>
+                  <input
+                    type="number"
+                    class="qty-input"
+                    min="1"
+                    [max]="line.stock"
+                    [value]="line.quantity"
+                    (change)="setQuantity(line.productId, $any($event.target).valueAsNumber)"
+                  />
+                  <button
+                    [disabled]="line.quantity >= line.stock"
+                    (click)="setQuantity(line.productId, line.quantity + 1)"
+                  >
+                    +
+                  </button>
+                </div>
+                <div class="l-subtotal">${{ (line.unitPrice * line.quantity).toFixed(2) }}</div>
+                <button class="l-remove" (click)="removeLine(line.productId)">×</button>
+                <div class="l-discount">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    class="discount-slider"
+                    [value]="line.discountPercent"
+                    (input)="setDiscount(line.productId, $any($event.target).valueAsNumber)"
+                  />
+                  <span class="l-discount-label">
+                    Descuento: {{ line.discountPercent }}%
+                    @if (line.discountPercent > 0) {
+                      (-${{ ((line.unitPrice * line.quantity * line.discountPercent) / 100).toFixed(2) }})
+                    }
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="customer-box">
+          @if (selectedCustomer(); as customer) {
+            <div class="customer-selected">
+              <div>
+                <div class="c-name">{{ customer.name }}</div>
+                <div class="c-number">{{ customer.customer_number }}</div>
+              </div>
+              <button class="c-clear" (click)="clearCustomer()">×</button>
+            </div>
+            @if (loyaltyBalance(); as balance) {
+              <label class="loyalty-toggle" [class.disabled]="balance.available <= 0">
+                <input
+                  type="checkbox"
+                  [disabled]="balance.available <= 0"
+                  [ngModel]="applyLoyaltyDiscount()"
+                  (ngModelChange)="applyLoyaltyDiscount.set($event)"
+                />
+                Aplicar descuento por promoción (disponible: ${{ balance.available.toFixed(2) }})
+              </label>
+              @if (balance.membership; as m) {
+                <p class="membership-badge">
+                  Membresía {{ m.plan?.name }}: {{ membershipDiscount() }}% de descuento en cada producto · vence {{ m.ends_on }}
+                </p>
+              }
+            }
+          } @else {
+            <input
+              type="text"
+              class="customer-search"
+              placeholder="Cliente frecuente (opcional): nombre o número…"
+              [value]="customerSearchTerm()"
+              (input)="onCustomerSearchInput($any($event.target).value)"
+            />
+            @if (customerResults().length > 0) {
+              <ul class="customer-results">
+                @for (c of customerResults(); track c.id) {
+                  <li (click)="selectCustomer(c)">
+                    <span class="c-name">{{ c.name }}</span>
+                    <span class="c-number">{{ c.customer_number }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </div>
+
+        <div class="totals">
+          <div class="t-line"><span>Subtotal</span><span>${{ subtotal().toFixed(2) }}</span></div>
+          @if (taxPreview() > 0) {
+            <div class="t-line"><span>IVA incluido</span><span>${{ taxPreview().toFixed(2) }}</span></div>
+          }
+          @if (productDiscountPreview() > 0) {
+            <div class="t-line discount">
+              <span>Descuento por producto</span><span>-${{ productDiscountPreview().toFixed(2) }}</span>
+            </div>
+          }
+          @if (discountPreview() > 0) {
+            <div class="t-line discount">
+              <span>Descuento por promoción</span><span>-${{ discountPreview().toFixed(2) }}</span>
+            </div>
+          }
+          <div class="t-line total"><strong>Total</strong><strong>${{ total().toFixed(2) }}</strong></div>
+        </div>
+
+        @if (paymentMethod() === 'efectivo') {
+          <label class="received-label">
+            Dinero recibido
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              [ngModel]="amountReceived()"
+              (ngModelChange)="amountReceived.set($event)"
+            />
+          </label>
+          @if (change(); as c) {
+            <div class="change" [class.negative]="c < 0">Cambio: ${{ c.toFixed(2) }}</div>
+          }
+        }
+
+        <div class="payment-methods">
+          <button
+            [class.active]="paymentMethod() === 'efectivo'"
+            (click)="selectPaymentMethod('efectivo')"
+          >
+            Efectivo
+          </button>
+          <button
+            [class.active]="paymentMethod() === 'tarjeta'"
+            (click)="selectPaymentMethod('tarjeta')"
+          >
+            Tarjeta
+          </button>
+          <button
+            [class.active]="paymentMethod() === 'transferencia'"
+            (click)="selectPaymentMethod('transferencia')"
+          >
+            Transferencia
+          </button>
+        </div>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() }}</p>
+        }
+
+        @if (showSuspendForm()) {
+          <div class="suspend-form">
+            <label>
+              Nombre/referencia del cliente
+              <input
+                type="text"
+                [ngModel]="suspendReferenceName()"
+                (ngModelChange)="suspendReferenceName.set($event)"
+                placeholder="Ej. Juan (WhatsApp)"
+              />
+            </label>
+            <label>
+              Nota (opcional)
+              <input
+                type="text"
+                [ngModel]="suspendNote()"
+                (ngModelChange)="suspendNote.set($event)"
+                placeholder="Ej. pasa por la tarde"
+              />
+            </label>
+            <div class="suspend-actions">
+              <button
+                class="confirm-suspend-btn"
+                [disabled]="suspending() || !suspendReferenceName().trim()"
+                (click)="confirmSuspend()"
+              >
+                {{ suspending() ? 'Guardando…' : 'Confirmar' }}
+              </button>
+              <button class="cancel-suspend-btn" (click)="cancelSuspendForm()">Cancelar</button>
+            </div>
+          </div>
+        } @else {
+          <div class="action-buttons">
+            <button
+              class="suspend-btn"
+              [disabled]="cart().length === 0"
+              (click)="openSuspendForm()"
+            >
+              Suspender venta
+            </button>
+            <button class="checkout-btn" [disabled]="submitting()" (click)="checkout()">
+              {{ submitting() ? 'Cobrando…' : 'Cobrar Venta' }}
+            </button>
+          </div>
+        }
+      </aside>
+    </div>
+  </div>
+}

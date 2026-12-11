@@ -1,0 +1,155 @@
+.toolbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  font-weight: 700;
+  font-size: 1.05rem;
+
+  .biz-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .biz-initial {
+    color: var(--ion-color-primary);
+  }
+}
+
+.greeting {
+  margin: 8px 4px 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.install {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+
+  > ion-icon {
+    flex: none;
+    font-size: 26px;
+    color: var(--ion-color-primary);
+  }
+
+  p {
+    margin: 4px 0 8px;
+    font-size: 0.88rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.appointment {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+
+  .when {
+    flex: none;
+    width: 74px;
+    padding: 8px 0;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    color: var(--ion-color-primary);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .day {
+    font-size: 0.75rem;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  .time {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .what {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+
+    span {
+      font-size: 0.85rem;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  &.cancelled {
+    opacity: 0.6;
+
+    strong {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.empty {
+  text-align: center;
+
+  p {
+    margin: 4px 0 12px;
+    color: var(--ion-color-medium);
+  }
+}
+
+.info p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 0.92rem;
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+    color: var(--ion-color-primary);
+  }
+
+  a {
+    color: var(--ion-color-primary);
+  }
+}
+
+.push-on {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  ion-icon {
+    flex: none;
+    color: var(--ion-color-success);
+  }
+}
+
+.promo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-left: 4px solid var(--ion-color-primary);
+
+  > ion-icon {
+    flex: none;
+    font-size: 22px;
+    color: var(--ion-color-primary);
+  }
+
+  p {
+    margin: 4px 0;
+    font-size: 0.9rem;
+  }
+}
+
+.promo-date {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}

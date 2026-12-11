@@ -1,0 +1,146 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Membresías</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding" #content>
+  <p class="subtitle">Planes, quién tiene membresía y cuándo le vence</p>
+
+  <h2 class="section-title">Asignar o renovar</h2>
+  <ion-list lines="full">
+    <ion-item>
+      <ion-select
+        label="Cliente"
+        labelPlacement="floating"
+        interface="popover"
+        placeholder="Elige un cliente"
+        [ngModel]="customerId()"
+        (ngModelChange)="customerId.set($event)"
+      >
+        @for (c of customers(); track c.id) {
+          <ion-select-option [value]="c.id">{{ c.name }} ({{ c.customer_number }})</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select
+        label="Plan"
+        labelPlacement="floating"
+        interface="popover"
+        placeholder="Elige un plan"
+        [ngModel]="planId()"
+        (ngModelChange)="planId.set($event)"
+      >
+        @for (p of plans(); track p.id) {
+          <ion-select-option [value]="p.id">{{ p.name }} · ${{ p.price }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select
+        label="Cobro"
+        labelPlacement="floating"
+        interface="popover"
+        [ngModel]="paymentMethod()"
+        (ngModelChange)="paymentMethod.set($event)"
+      >
+        <ion-select-option value="efectivo">Efectivo</ion-select-option>
+        <ion-select-option value="tarjeta">Tarjeta</ion-select-option>
+        <ion-select-option value="transferencia">Transferencia</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-list>
+
+  @if (assignError()) {
+    <ion-text color="danger">
+      <p class="message">{{ assignError() }}</p>
+    </ion-text>
+  }
+  @if (assignedHint()) {
+    <ion-text color="success">
+      <p class="message">{{ assignedHint() }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" class="ion-margin-top" [disabled]="assigning()" (click)="assign()">
+    {{ assigning() ? 'Guardando…' : 'Asignar y cobrar' }}
+  </ion-button>
+  <p class="hint">Lo cobrado entra al corte de caja del día. Si renuevas antes de que venza, no se pierden días.</p>
+
+  <h2 class="section-title">Membresías</h2>
+  @if (memberships().length === 0) {
+    <p class="hint">Todavía no hay membresías.</p>
+  } @else {
+    <ion-list lines="full">
+      @for (m of memberships(); track m.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <h3>{{ m.customer?.name }}</h3>
+            <p>{{ m.plan?.name }} · vence {{ m.ends_on }}</p>
+            <span [class]="'status ' + m.status">
+              {{ statusLabel[m.status] }}
+              @if (m.status === 'activa' || m.status === 'por_vencer') {
+                · {{ m.days_left }} {{ m.days_left === 1 ? 'día' : 'días' }}
+              }
+            </span>
+          </ion-label>
+          <ion-button slot="end" fill="clear" size="small" (click)="renew(m); content.scrollToTop(300)">
+            Renovar
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <h2 class="section-title">Planes</h2>
+  <p class="hint">El descuento del plan se aplica solo en el Punto de Venta al elegir al cliente.</p>
+
+  @if (plans().length > 0) {
+    <ion-list lines="full">
+      @for (p of plans(); track p.id) {
+        <ion-item button [detail]="false" [class.selected]="editingPlanId() === p.id" (click)="editPlan(p)">
+          <ion-label>
+            <h3>{{ p.name }}</h3>
+            <p>${{ p.price }} · {{ p.duration_days }} días · {{ +p.discount_percent }}% de descuento</p>
+          </ion-label>
+          <ion-button slot="end" fill="clear" color="danger" (click)="removePlan(p); $event.stopPropagation()">
+            Quitar
+          </ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <h3 class="section-title">{{ editingPlanId() ? 'Editar plan' : 'Agregar plan' }}</h3>
+  <ion-list lines="full">
+    <ion-item>
+      <ion-input label="Nombre" labelPlacement="floating" placeholder="Ej. Plan Escolar" [ngModel]="planName()" (ngModelChange)="planName.set($event)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Precio" labelPlacement="floating" type="number" min="0" step="0.01" [ngModel]="planPrice()" (ngModelChange)="planPrice.set($event)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Vigencia (días)" labelPlacement="floating" type="number" min="1" [ngModel]="planDays()" (ngModelChange)="planDays.set($event)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Descuento (%)" labelPlacement="floating" type="number" min="0" max="100" [ngModel]="planDiscount()" (ngModelChange)="planDiscount.set($event)"></ion-input>
+    </ion-item>
+  </ion-list>
+
+  @if (planError()) {
+    <ion-text color="danger">
+      <p class="message">{{ planError() }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" class="ion-margin-top" (click)="savePlan()">
+    {{ editingPlanId() ? 'Guardar cambios' : 'Agregar' }}
+  </ion-button>
+  @if (editingPlanId()) {
+    <ion-button expand="block" fill="clear" (click)="newPlan()">Cancelar</ion-button>
+  }
+</ion-content>

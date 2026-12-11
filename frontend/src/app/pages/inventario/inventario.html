@@ -1,0 +1,84 @@
+<div class="inventario">
+  <h1>Inventario</h1>
+  <p class="subtitle">Control de stock y existencias</p>
+
+  @if (outOfStockCount() > 0 || lowStockCount() > 0) {
+    <div class="banner">
+      ⚠ {{ lowStockCount() }} producto(s) con stock bajo, {{ outOfStockCount() }} agotado(s). Favor de revisar
+      proveedores.
+    </div>
+  }
+
+  @if (bestSellers().length > 0) {
+    <section class="best-sellers-card">
+      <h2>Más vendidos</h2>
+      <ul class="best-sellers-list">
+        @for (b of bestSellers(); track b.id) {
+          <li>
+            <span class="bs-name">{{ b.name }}</span>
+            <div class="bs-bar-track">
+              <div class="bs-bar" [style.width.%]="(b.total_quantity / maxBestSellerQty()) * 100"></div>
+            </div>
+            <span class="bs-qty">{{ b.total_quantity }} vendidos</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Buscar en inventario…"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+    <select [ngModel]="departmentFilter()" (ngModelChange)="departmentFilter.set($event)">
+      <option value="todas">Categoría: Todas</option>
+      <option value="papeleria">Papelería</option>
+      <option value="consumibles">Consumibles</option>
+      <option value="calceteria">Calcetería</option>
+      <option value="textil">Textil</option>
+      <option value="regalos">Regalos</option>
+    </select>
+  </div>
+
+  @if (!loading()) {
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>Código de barras</th>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Precio</th>
+          <th>Existencias</th>
+          <th>Stock mínimo</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of filtered(); track p.id) {
+          <tr>
+            <td>
+              @if (p.image_url) {
+                <img class="thumb" [src]="photoUrl(p)" alt="" loading="lazy" />
+              } @else {
+                <div class="thumb thumb-empty"></div>
+              }
+            </td>
+            <td>{{ p.barcode }}</td>
+            <td class="name">{{ p.name }}</td>
+            <td>{{ p.category?.name }}</td>
+            <td>${{ p.sale_price }}</td>
+            <td class="num">{{ p.stock }}</td>
+            <td class="num">{{ p.min_stock }}</td>
+            <td>
+              <span class="badge" [class]="status(p)">{{ statusLabel(status(p)) }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

@@ -1,0 +1,355 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 260px;
+  background: #0f172a;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand, #2563eb);
+    border-radius: 8px;
+    font-size: 1.1rem;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .brand-name {
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-size: 0.65rem;
+    color: #94a3b8;
+    letter-spacing: 0.05em;
+  }
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  overflow-y: auto;
+
+  a.nav-leaf,
+  a.nav-child {
+    display: block;
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+
+    &:hover {
+      background: #1e293b;
+    }
+
+    &.active {
+      background: #1e293b;
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+
+  // Ítems dentro de un grupo (Ventas, Inventario, Personas,
+  // Notificaciones) — con sangría para que se note que van "debajo" del
+  // encabezado del grupo, no sueltos en la lista principal.
+  a.nav-child {
+    padding-left: 30px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+
+    &.active {
+      color: #fff;
+    }
+  }
+}
+
+.nav-icon {
+  display: inline-block;
+  width: 18px;
+  text-align: center;
+}
+
+// Encabezado de cada grupo — es un <button> (no navega, solo
+// abre/cierra), como un menú desplegable.
+.nav-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  color: #64748b;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    background: #1e293b;
+    color: #94a3b8;
+  }
+
+  .nav-group-label {
+    flex: 1;
+  }
+
+  .chevron {
+    font-size: 0.7rem;
+    transition: transform 0.15s ease;
+
+    &.open {
+      transform: rotate(90deg);
+    }
+  }
+}
+
+.user-box {
+  border-top: 1px solid #1e293b;
+  padding-top: 14px;
+  font-size: 0.85rem;
+
+  .user-name {
+    font-weight: 600;
+  }
+
+  .user-role {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+
+  button {
+    width: 100%;
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+
+    &:hover {
+      background: #1e293b;
+    }
+  }
+}
+
+.content {
+  flex: 1;
+  background: #f1f5f9;
+  padding: 28px 32px;
+  overflow-y: auto;
+}
+
+// Al imprimir un ticket (POS o Ventas) solo debe salir el ticket, no el
+// resto de la pantalla — el menú lateral es parte del layout del Shell,
+// así que ninguna página puede ocultarlo por sí sola con "no-print"; tiene
+// que resetearse aquí, una sola vez, para que sirva en cualquier pantalla
+// que use <app-ticket>.
+@media print {
+  .sidebar,
+  .toast-stack,
+  .modal-backdrop {
+    display: none;
+  }
+
+  .content {
+    padding: 0;
+    background: none;
+    overflow: visible;
+  }
+}
+
+// --- Notificaciones de avisos (flotan sobre cualquier pantalla) ---
+
+.toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+}
+
+.toast {
+  position: relative;
+  display: block;
+  background: #fff;
+  border-left: 4px solid var(--brand, #2563eb);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  padding: 12px 30px 12px 14px;
+  text-decoration: none;
+  color: inherit;
+  animation: toast-in 0.2s ease-out;
+}
+
+.toast-badge {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: var(--brand, #2563eb);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.toast-msg {
+  margin: 0 0 4px;
+  color: #0f172a;
+  font-size: 0.85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.toast-meta {
+  color: #64748b;
+  font-size: 0.72rem;
+}
+
+.toast-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: none;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 3px 7px;
+  border-radius: 6px;
+
+  &:hover {
+    color: #334155;
+    background: #f1f5f9;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// --- Fondo inicial del día (se pregunta una sola vez) ---
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 22px;
+  width: 320px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    margin-top: 10px;
+  }
+}
+
+.modal-hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.modal-error {
+  margin: 0;
+  color: #dc2626;
+  font-size: 0.8rem;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.modal-save {
+  background: var(--brand, #2563eb);
+  color: #fff;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+
+  &:disabled {
+    background: #94a3b8;
+    cursor: default;
+  }
+}
+
+.modal-skip {
+  border: none;
+  background: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 0.85rem;
+
+  &:hover {
+    color: #334155;
+  }
+}

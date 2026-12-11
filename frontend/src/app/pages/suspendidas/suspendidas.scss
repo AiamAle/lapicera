@@ -1,0 +1,193 @@
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.print-btn {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+// Solo aparece al imprimir (ver .no-print global en styles.scss para el
+// mecanismo contrario) — la pantalla usa el <h1> normal de arriba, que a
+// su vez se oculta al imprimir vía @media print más abajo.
+.print-title {
+  display: none;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: #64748b;
+}
+
+// Mismo patrón que Ventas > Historial (.export-bar en ventas.scss).
+.export-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: #64748b;
+
+  button {
+    padding: 7px 14px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--brand, #2563eb);
+      color: var(--brand, #2563eb);
+    }
+  }
+}
+
+// Lista compacta para papel (a pedido, estilo ticket) — reemplaza a
+// .held-list (tarjetas grandes de pantalla, oculta con "no-print").
+.print-list {
+  display: none;
+}
+
+// .header-row y .held-list ya traen la clase global "no-print" (se ocultan
+// solas al imprimir), así que aquí solo hace falta mostrar los
+// reemplazos: el título y la lista compacta.
+@media print {
+  .print-title {
+    display: block;
+  }
+  .print-list {
+    display: block;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+  }
+  .print-row {
+    padding: 6px 0;
+    border-bottom: 1px dashed #334155;
+    break-inside: avoid;
+  }
+  .print-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+  }
+  .print-note {
+    font-size: 0.7rem;
+    color: #475569;
+    margin: 2px 0;
+  }
+  .print-item {
+    margin-left: 10px;
+  }
+  .print-meta {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+}
+
+.empty-hint {
+  color: #64748b;
+}
+
+.held-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.held-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.held-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  .ref-name {
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .ref-note {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .held-total {
+    font-weight: 700;
+    color: var(--brand, #2563eb);
+  }
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.held-footer {
+  border-top: 1px solid #f1f5f9;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .held-meta {
+    font-size: 0.72rem;
+    color: #94a3b8;
+  }
+}
+
+.held-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.recover-btn {
+  flex: 1;
+  background: var(--brand, #2563eb);
+  color: #fff;
+  border: none;
+  padding: 9px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.discard-btn {
+  background: #fff;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}

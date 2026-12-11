@@ -1,0 +1,31 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+button {
+  font-family: inherit;
+}
+
+// Clase utilitaria para ocultar algo solo al imprimir (botones/avisos
+// alrededor de un ticket, como "+ Nueva venta" o "Volver al historial").
+// Va aquí, en el global, y no en el componente que la usa: las hojas de
+// estilo de un componente en Angular están encapsuladas por defecto, así
+// que una regla ".no-print" escrita dentro de ticket.scss nunca alcanza a
+// pos.html ni a ventas.html aunque los tres usen la misma clase — cada
+// quien tendría que repetirla por su cuenta (y de hecho así se quedó
+// pos.html/ventas.html: con la clase puesta pero sin ninguna regla real
+// que la aplicara, así que el botón se colaba en el ticket impreso).
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

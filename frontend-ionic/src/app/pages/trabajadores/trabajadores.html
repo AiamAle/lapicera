@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Trabajadores</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Usuarios que pueden iniciar sesión en el sistema</p>
+
+  <ion-list>
+    @for (w of workers(); track w.id) {
+      <ion-item button [class.selected]="editingId() === w.id" (click)="selectWorker(w)">
+        <ion-label>
+          <h3>{{ w.name }}</h3>
+          <p>{{ w.username }} · {{ w.role === 'admin' ? 'Administración' : 'Cajero' }}</p>
+        </ion-label>
+        <div class="w-end" slot="end">
+          <ion-badge [color]="w.active ? 'success' : 'medium'">
+            {{ w.active ? 'Activo' : 'Inactivo' }}
+          </ion-badge>
+          @if (w.id !== auth.user()?.id) {
+            <ion-button
+              fill="clear"
+              size="small"
+              (click)="toggleActive(w); $event.stopPropagation()"
+            >
+              {{ w.active ? 'Desactivar' : 'Reactivar' }}
+            </ion-button>
+          }
+        </div>
+      </ion-item>
+    }
+  </ion-list>
+
+  <h2 class="section-title">{{ editingId() ? 'Editar trabajador' : 'Registrar trabajador' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <ion-item>
+      <ion-input label="Nombre completo" labelPlacement="floating" formControlName="name"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input
+        label="Usuario"
+        labelPlacement="floating"
+        formControlName="username"
+        autocomplete="off"
+      ></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-select label="Rol" labelPlacement="floating" formControlName="role">
+        <ion-select-option value="cajero">Cajero</ion-select-option>
+        <ion-select-option value="admin">Administración</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-input
+        [label]="editingId() ? 'Nueva contraseña (opcional)' : 'Contraseña'"
+        labelPlacement="floating"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+      ></ion-input>
+    </ion-item>
+
+    @if (errorMessage()) {
+      <ion-text color="danger">
+        <p class="error">{{ errorMessage() }}</p>
+      </ion-text>
+    }
+
+    <div class="actions">
+      <ion-button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </ion-button>
+      <ion-button type="button" fill="outline" (click)="newWorker()">Cancelar</ion-button>
+    </div>
+  </form>
+</ion-content>

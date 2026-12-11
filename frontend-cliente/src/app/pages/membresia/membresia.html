@@ -1,0 +1,117 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    <ion-title>Mi membresía</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="content-max">
+    @if (error()) {
+      <ion-text color="danger">
+        <p class="message">No se pudo cargar tu membresía. Desliza hacia abajo para reintentar.</p>
+      </ion-text>
+    }
+
+    @if (summary(); as s) {
+      @if (shown(); as m) {
+        <div class="member-card" [class.expired]="m.status === 'vencida'">
+          <div class="mc-top">
+            <span>Membresía</span>
+            <ion-badge [color]="statusColor[m.status]">{{ statusLabel[m.status] }}</ion-badge>
+          </div>
+          <div class="mc-plan">{{ m.plan?.name }}</div>
+          <div class="mc-discount">{{ +(m.plan?.discount_percent ?? 0) }}% de descuento en tus compras</div>
+          <div class="mc-dates">
+            @switch (m.status) {
+              @case ('vencida') {
+                Venció el {{ m.ends_on | date: "d 'de' MMMM 'de' y" }}
+              }
+              @case ('programada') {
+                Empieza el {{ m.starts_on | date: "d 'de' MMMM" }}
+              }
+              @default {
+                Vence el {{ m.ends_on | date: "d 'de' MMMM 'de' y" }} ·
+                {{ m.days_left === 1 ? 'te queda 1 día' : 'te quedan ' + m.days_left + ' días' }}
+              }
+            }
+          </div>
+          <div class="mc-foot">{{ session.business()?.name }} · {{ session.profile()?.customer_number }}</div>
+        </div>
+        @if (m.status === 'vencida') {
+          <p class="hint">Renuévala en la papelería para volver a tener tu descuento.</p>
+        }
+        @if (s.current && s.next) {
+          <p class="hint">
+            Ya la renovaste: tu siguiente periodo va del {{ s.next.starts_on | date: "d 'de' MMM" }} al
+            {{ s.next.ends_on | date: "d 'de' MMM 'de' y" }}.
+          </p>
+        }
+      } @else {
+        <div class="card">
+          <strong>Todavía no tienes membresía</strong>
+          <p class="hint">Con una membresía tienes descuento en todas tus compras. Se contrata en la papelería.</p>
+        </div>
+      }
+
+      @if (showPlans()) {
+        <h2 class="section-title">Planes de {{ session.business()?.name }}</h2>
+        @for (p of s.plans; track p.id) {
+          <div class="card plan">
+            <div>
+              <strong>{{ p.name }}</strong>
+              <span>{{ p.duration_days }} días · {{ +p.discount_percent }}% de descuento</span>
+            </div>
+            <span class="price">${{ p.price | number: '1.2-2' }}</span>
+          </div>
+        }
+      }
+
+      <h2 class="section-title">Tus beneficios</h2>
+      <div class="card">
+        <div class="benefits">
+          <div>
+            <span class="b-value">${{ s.loyalty.available | number: '1.2-2' }}</span>
+            <span class="b-label">de saldo para tu próxima compra</span>
+          </div>
+          <div>
+            <span class="b-value">${{ s.savings_total | number: '1.2-2' }}</span>
+            <span class="b-label">ahorrado en tus compras</span>
+          </div>
+        </div>
+        <p class="hint">
+          @if (s.loyalty.earn_percent > 0) {
+            Con tu membresía ganas el {{ s.loyalty.earn_percent }}% de cada compra como saldo, al instante. Úsalo en
+            tu siguiente compra: pídelo en el mostrador al pagar.
+          } @else {
+            Con una membresía, cada compra te da saldo para la siguiente: la mitad de su descuento.
+          }
+        </p>
+      </div>
+
+      <h2 class="section-title">Tus visitas</h2>
+      <div class="card">
+        <p class="visits-count">
+          <strong>{{ s.visits_count }}</strong> {{ s.visits_count === 1 ? 'visita' : 'visitas' }} entre compras y citas atendidas
+        </p>
+        @for (v of s.visits; track $index) {
+          <div class="visit">
+            <ion-icon [name]="v.type === 'compra' ? 'bag-handle-outline' : 'calendar-outline'"></ion-icon>
+            <div class="v-text">
+              <strong>{{ v.type === 'compra' ? 'Compra ' + v.title : v.title }}</strong>
+              <span>{{ v.at | date: "d 'de' MMM 'de' y · HH:mm" }}</span>
+            </div>
+            @if (v.total) {
+              <span class="v-amount">${{ v.total | number: '1.2-2' }}</span>
+            }
+          </div>
+        } @empty {
+          <p class="hint">Aquí verás tus compras en la papelería y tus citas atendidas.</p>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,244 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Productos</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Filtrar por nombre o escanear código de barras…"
+      [value]="filterTerm()"
+      (ionInput)="filterTerm.set($event.detail.value ?? '')"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="import-row">
+    <input type="file" accept=".xlsx,.xls" hidden #importInput (change)="onImportFileSelected($event)" />
+    <ion-button fill="outline" size="small" [disabled]="importing()" (click)="importInput.click()">
+      <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+      {{ importing() ? 'Importando…' : 'Importar (Excel)' }}
+    </ion-button>
+    <ion-button fill="clear" size="small" (click)="downloadTemplate()">
+      <ion-icon slot="start" name="download-outline"></ion-icon>
+      Plantilla
+    </ion-button>
+    <ion-button fill="clear" size="small" (click)="exportProducts()">
+      <ion-icon slot="start" name="download-outline"></ion-icon>
+      Exportar
+    </ion-button>
+  </div>
+  @if (importFileError()) {
+    <ion-text color="danger">
+      <p class="error">{{ importFileError() }}</p>
+    </ion-text>
+  }
+  @if (importResult(); as result) {
+    <ion-text>
+      <p class="import-summary">{{ result.created }} creado(s), {{ result.updated }} actualizado(s).</p>
+    </ion-text>
+    @if (result.errors.length > 0) {
+      <ion-list class="import-errors">
+        @for (e of result.errors; track e.row) {
+          <ion-item lines="none">
+            <ion-label class="ion-text-wrap" color="danger">Fila {{ e.row }}: {{ e.message }}</ion-label>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  }
+
+  <ion-list class="product-list">
+    @for (p of filteredProducts(); track p.id) {
+      <ion-item button [class.selected]="editingId() === p.id" (click)="selectProduct(p)">
+        @if (p.image_url) {
+          <ion-thumbnail slot="start"><img [src]="photoUrl(p)" alt="" loading="lazy" /></ion-thumbnail>
+        } @else {
+          <ion-thumbnail slot="start" class="thumb-empty"></ion-thumbnail>
+        }
+        <ion-label>
+          <h2>{{ p.name }}</h2>
+          <p>Cód: {{ p.barcode }}</p>
+        </ion-label>
+        <ion-note slot="end">{{ p.category?.name }}</ion-note>
+      </ion-item>
+    }
+  </ion-list>
+
+  <h2 class="section-title">{{ editingId() ? 'Editar producto' : 'Registrar producto' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <ion-item>
+      <ion-input label="Nombre del producto" labelPlacement="floating" formControlName="name"></ion-input>
+    </ion-item>
+
+    <div class="photo-row">
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        #fileInput
+        (change)="onFileSelected($event)"
+      />
+      <ion-button fill="outline" type="button" (click)="fileInput.click()">
+        <ion-icon slot="start" name="camera-outline"></ion-icon>
+        {{ previewUrl() ? 'Cambiar foto' : 'Agregar foto' }}
+      </ion-button>
+      @if (previewUrl(); as url) {
+        <img class="photo-preview" [src]="url" alt="Vista previa" />
+      }
+    </div>
+
+    <ion-item>
+      <ion-input label="Código de barras" labelPlacement="floating" formControlName="barcode"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="SKU" labelPlacement="floating" formControlName="sku"></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-select
+        label="Categoría"
+        labelPlacement="floating"
+        placeholder="Selecciona una categoría"
+        formControlName="category_id"
+      >
+        @for (c of categories(); track c.id) {
+          <ion-select-option [value]="c.id">{{ deptLabel(c.department) }} · {{ c.name }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <ion-button fill="clear" size="small" type="button" (click)="toggleCategoryManager()">
+      <ion-icon slot="start" name="pricetag-outline"></ion-icon>
+      {{ showCategoryManager() ? 'Ocultar gestión de categorías' : 'Gestionar categorías (crear/borrar)' }}
+    </ion-button>
+
+    @if (showCategoryManager()) {
+      <div class="category-manager">
+        <ion-item>
+          <ion-input
+            label="Nueva categoría"
+            labelPlacement="floating"
+            placeholder="Nombre"
+            [value]="newCategoryName()"
+            (ionInput)="newCategoryName.set($event.detail.value ?? '')"
+            (keydown.enter)="$event.preventDefault(); createCategory()"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-select
+            label="Ramo"
+            labelPlacement="floating"
+            [value]="newCategoryDepartment()"
+            (ionChange)="newCategoryDepartment.set($event.detail.value)"
+          >
+            @for (d of departmentOrder; track d) {
+              <ion-select-option [value]="d">{{ deptLabel(d) }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-button
+          expand="block"
+          fill="outline"
+          type="button"
+          [disabled]="savingCategory() || !newCategoryName().trim()"
+          (click)="createCategory()"
+        >
+          {{ savingCategory() ? 'Creando…' : '+ Crear categoría' }}
+        </ion-button>
+
+        @if (categoryError()) {
+          <ion-text color="danger">
+            <p class="error">{{ categoryError() }}</p>
+          </ion-text>
+        }
+
+        <ion-list class="cm-list">
+          @for (c of categories(); track c.id) {
+            <ion-item lines="inset">
+              <ion-label>{{ deptLabel(c.department) }} · {{ c.name }}</ion-label>
+              <ion-button
+                fill="clear"
+                color="danger"
+                slot="end"
+                type="button"
+                [disabled]="deletingCategoryId() === c.id"
+                (click)="deleteCategory(c)"
+              >
+                <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      </div>
+    }
+
+    <ion-item>
+      <ion-input
+        type="number"
+        step="0.01"
+        min="0"
+        label="Precio de compra"
+        labelPlacement="floating"
+        formControlName="purchase_price"
+      ></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input
+        type="number"
+        step="0.01"
+        min="0"
+        label="Precio de venta"
+        labelPlacement="floating"
+        formControlName="sale_price"
+      ></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-select label="IVA" labelPlacement="floating" formControlName="tax_rate">
+        <ion-select-option [value]="0.16">16%</ion-select-option>
+        <ion-select-option [value]="0">0%</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item>
+      <ion-input type="number" min="0" label="Existencias" labelPlacement="floating" formControlName="stock"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input
+        type="number"
+        min="0"
+        label="Stock mínimo"
+        labelPlacement="floating"
+        formControlName="min_stock"
+      ></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-select label="Proveedor" labelPlacement="floating" formControlName="supplier_id">
+        <ion-select-option [value]="null">Sin proveedor</ion-select-option>
+        @for (s of suppliers(); track s.id) {
+          <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    @if (errorMessage()) {
+      <ion-text color="danger">
+        <p class="error">{{ errorMessage() }}</p>
+      </ion-text>
+    }
+
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </ion-button>
+    <ion-button expand="block" fill="outline" type="button" (click)="newProduct()">Cancelar</ion-button>
+    @if (editingId(); as id) {
+      <ion-button expand="block" fill="outline" color="danger" type="button" (click)="deactivate(id)">
+        Desactivar
+      </ion-button>
+    }
+  </form>
+</ion-content>

@@ -1,0 +1,72 @@
+<div class="consumibles">
+  <h1>Dulcería y Calcetería</h1>
+  <p class="subtitle">Ventana exclusiva de dulces, refrescos, galletas y calcetas escolares</p>
+
+  @if (bestSellers().length > 0) {
+    <section class="best-sellers-card">
+      <h2>Más vendidos</h2>
+      <ul class="best-sellers-list">
+        @for (b of bestSellers(); track b.id) {
+          <li>
+            <span class="bs-name">{{ b.name }}</span>
+            <div class="bs-bar-track">
+              <div class="bs-bar" [style.width.%]="(b.total_quantity / maxBestSellerQty()) * 100"></div>
+            </div>
+            <span class="bs-qty">{{ b.total_quantity }} vendidos</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Buscar…"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+    <select [ngModel]="deptFilter()" (ngModelChange)="deptFilter.set($event)">
+      <option value="todos">Todo</option>
+      <option value="consumibles">Solo dulcería</option>
+      <option value="calceteria">Solo calcetería</option>
+    </select>
+  </div>
+
+  @if (!loading()) {
+    @if (filtered().length === 0) {
+      <p class="empty-hint">Sin productos en esta ventana todavía.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Existencias</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of filtered(); track p.id) {
+            <tr>
+              <td>
+                @if (p.image_url) {
+                  <img class="thumb" [src]="photoUrl(p)" alt="" loading="lazy" />
+                } @else {
+                  <div class="thumb thumb-empty"></div>
+                }
+              </td>
+              <td class="name">{{ p.name }}</td>
+              <td>{{ p.category?.name }}</td>
+              <td>${{ p.sale_price }}</td>
+              <td class="num">{{ p.stock }}</td>
+              <td><span class="badge" [class]="status(p)">{{ statusLabel(status(p)) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>

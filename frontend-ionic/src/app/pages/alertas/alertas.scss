@@ -1,0 +1,67 @@
+.subtitle {
+  margin: 0 0 16px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.kpis {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--app-shadow);
+  border-left: 4px solid var(--ion-color-medium);
+
+  &.danger {
+    border-left-color: var(--ion-color-danger);
+  }
+
+  &.warn {
+    border-left-color: var(--ion-color-warning);
+  }
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.kpi-value {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.thumb-empty {
+  --border-radius: 8px;
+  background: var(--ion-color-light);
+  border: 1px dashed var(--ion-color-medium);
+}
+
+.alert-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.restock-inline {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.restock-qty {
+  max-width: 60px;
+  text-align: right;
+}

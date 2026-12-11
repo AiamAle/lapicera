@@ -1,0 +1,130 @@
+.subtitle {
+  margin: 0 0 16px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.summary-list {
+  margin-bottom: 4px;
+}
+
+.stat-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.stat-value {
+  font-weight: 700;
+}
+
+.edit-opening-box {
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ion-color-light);
+}
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+// Aviso de que la caja ya se cerró — visible para cualquier rol que entre
+// después, no solo para quien la cerró.
+.closed-banner {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(var(--ion-color-success-rgb), 0.12);
+  color: var(--ion-color-success-shade);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 0.85rem;
+}
+
+.expenses {
+  margin: 16px 0 8px;
+}
+
+.expense-add {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.totals-preview {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: var(--app-radius);
+  background: #fff;
+  box-shadow: var(--app-shadow);
+}
+
+.tp-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: 3px 0;
+
+  &.positive {
+    color: var(--ion-color-success);
+  }
+
+  &.negative {
+    color: var(--ion-color-danger);
+  }
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  .save-btn {
+    flex: 1;
+  }
+}
+
+.saved-hint {
+  color: var(--ion-color-success);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.c-diff {
+  font-weight: 600;
+
+  &.positive {
+    color: var(--ion-color-success);
+  }
+
+  &.negative {
+    color: var(--ion-color-danger);
+  }
+}
+
+.c-detail {
+  color: var(--ion-color-medium-shade, #475569);
+  font-size: 0.8rem;
+}
+
+.c-expenses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}

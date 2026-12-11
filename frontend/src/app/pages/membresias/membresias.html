@@ -1,0 +1,158 @@
+<div class="membresias">
+  <h1>Membresías</h1>
+  <p class="subtitle">Planes, quién tiene membresía y cuándo le vence</p>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Asignar o renovar</h2>
+
+      <label>
+        Cliente
+        <select [ngModel]="customerId()" (ngModelChange)="customerId.set($event)">
+          <option [ngValue]="null" disabled>Elige un cliente</option>
+          @for (c of customers(); track c.id) {
+            <option [ngValue]="c.id">{{ c.name }} ({{ c.customer_number }})</option>
+          }
+        </select>
+      </label>
+
+      <div class="row">
+        <label>
+          Plan
+          <select [ngModel]="planId()" (ngModelChange)="planId.set($event)">
+            <option [ngValue]="null" disabled>Elige un plan</option>
+            @for (p of plans(); track p.id) {
+              <option [ngValue]="p.id">{{ p.name }} · ${{ p.price }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Cobro
+          <select [ngModel]="paymentMethod()" (ngModelChange)="paymentMethod.set($event)">
+            <option value="efectivo">Efectivo</option>
+            <option value="tarjeta">Tarjeta</option>
+            <option value="transferencia">Transferencia</option>
+          </select>
+        </label>
+      </div>
+
+      @if (assignError()) {
+        <p class="error">{{ assignError() }}</p>
+      }
+      @if (assignedHint()) {
+        <p class="saved-hint">{{ assignedHint() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="save-btn" [disabled]="assigning()" (click)="assign()">
+          {{ assigning() ? 'Guardando…' : 'Asignar y cobrar' }}
+        </button>
+      </div>
+      <p class="hint">Lo cobrado entra al corte de caja del día. Si renuevas antes de que venza, no se pierden días.</p>
+
+      <h2>Membresías</h2>
+      @if (memberships().length === 0) {
+        <p class="hint">Todavía no hay membresías.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Plan</th>
+              <th>Vence</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of memberships(); track m.id) {
+              <tr>
+                <td class="name">{{ m.customer?.name }}</td>
+                <td>{{ m.plan?.name }}</td>
+                <td>{{ m.ends_on }}</td>
+                <td>
+                  <span [class]="'status ' + m.status">
+                    {{ statusLabel[m.status] }}
+                    @if (m.status === 'activa' || m.status === 'por_vencer') {
+                      · {{ m.days_left }} {{ m.days_left === 1 ? 'día' : 'días' }}
+                    }
+                  </span>
+                </td>
+                <td>
+                  <button type="button" class="secondary-btn" (click)="renew(m)">Renovar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Planes</h2>
+      <p class="hint">El descuento del plan se aplica solo en el Punto de Venta al elegir al cliente.</p>
+
+      @if (plans().length === 0) {
+        <p class="hint">Todavía no hay planes.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Precio</th>
+              <th>Vigencia</th>
+              <th>Descuento</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of plans(); track p.id) {
+              <tr class="clickable" [class.selected]="editingPlanId() === p.id" (click)="editPlan(p)">
+                <td class="name">{{ p.name }}</td>
+                <td>${{ p.price }}</td>
+                <td>{{ p.duration_days }} días</td>
+                <td>{{ +p.discount_percent }}%</td>
+                <td>
+                  <button type="button" class="remove-btn" (click)="removePlan(p); $event.stopPropagation()">Quitar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <h3>{{ editingPlanId() ? 'Editar plan' : 'Agregar plan' }}</h3>
+      <label>
+        Nombre
+        <input type="text" placeholder="Ej. Plan Escolar" [ngModel]="planName()" (ngModelChange)="planName.set($event)" />
+      </label>
+      <div class="row">
+        <label>
+          Precio
+          <input type="number" min="0" step="0.01" [ngModel]="planPrice()" (ngModelChange)="planPrice.set($event)" />
+        </label>
+        <label>
+          Vigencia (días)
+          <input type="number" min="1" [ngModel]="planDays()" (ngModelChange)="planDays.set($event)" />
+        </label>
+        <label>
+          Descuento (%)
+          <input type="number" min="0" max="100" [ngModel]="planDiscount()" (ngModelChange)="planDiscount.set($event)" />
+        </label>
+      </div>
+
+      @if (planError()) {
+        <p class="error">{{ planError() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="save-btn" (click)="savePlan()">
+          {{ editingPlanId() ? 'Guardar cambios' : 'Agregar' }}
+        </button>
+        @if (editingPlanId()) {
+          <button type="button" class="secondary-btn" (click)="newPlan()">Cancelar</button>
+        }
+      </div>
+    </section>
+  </div>
+</div>

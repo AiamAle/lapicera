@@ -1,0 +1,199 @@
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: #64748b;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1rem;
+  }
+
+  &.wide {
+    grid-column: 1 / -1;
+  }
+}
+
+// --- Selector de periodo (Top Vendedores) ---
+
+.period-toggle {
+  display: flex;
+  gap: 6px;
+  margin: -10px 0 14px;
+
+  button {
+    padding: 5px 10px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &.active {
+      border-color: var(--brand, #2563eb);
+      color: var(--brand, #2563eb);
+      font-weight: 600;
+      background: color-mix(in srgb, var(--brand, #2563eb) 8%, white);
+    }
+  }
+}
+
+.empty-hint {
+  color: #64748b;
+  font-size: 0.9rem;
+
+  &.error {
+    color: #dc2626;
+  }
+}
+
+// --- Barras (ventas 30 días) ---
+
+.bar-chart {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  height: 130px;
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+
+  .bar-track {
+    width: 100%;
+    height: 100px;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    background: var(--brand, #2563eb);
+    border-radius: 2px 2px 0 0;
+    min-height: 2px;
+  }
+
+  .bar-label {
+    margin-top: 6px;
+    font-size: 0.65rem;
+    color: #64748b;
+  }
+}
+
+// --- Dona (métodos de pago) ---
+
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut {
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+}
+
+.donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+// --- Listas rankeadas (más vendidos / compras por proveedor) ---
+
+.rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li {
+    display: grid;
+    grid-template-columns: 130px 1fr 70px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .r-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .r-bar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+    height: 10px;
+    display: flex;
+    overflow: hidden;
+
+    &.stacked .r-bar {
+      border-radius: 0;
+    }
+  }
+
+  .r-bar {
+    background: var(--brand, #2563eb);
+    height: 100%;
+    min-width: 2px;
+
+    &.rate16 {
+      background: var(--brand, #2563eb);
+    }
+
+    &.rate0 {
+      background: #94a3b8;
+    }
+  }
+
+  .r-qty {
+    color: #64748b;
+    text-align: right;
+  }
+}
+
+.legend-inline {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: #64748b;
+}

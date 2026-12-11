@@ -1,0 +1,135 @@
+// La tarjeta de socio, con el color de la papelería.
+.member-card {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-primary-shade));
+  box-shadow: 0 10px 24px rgba(var(--ion-color-primary-rgb), 0.35);
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  &.expired {
+    background: linear-gradient(135deg, #64748b, #475569);
+    box-shadow: none;
+  }
+}
+
+.mc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.mc-plan {
+  margin-top: 14px;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.mc-discount {
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+
+.mc-dates {
+  margin-top: 16px;
+  font-size: 0.88rem;
+}
+
+.mc-foot {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  span {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+  }
+
+  .price {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--ion-color-primary);
+  }
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(var(--ion-color-primary-rgb), 0.08);
+  }
+}
+
+.b-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ion-color-primary);
+}
+
+.b-label {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.visits-count {
+  margin: 0 0 8px;
+}
+
+.visit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #eef2f7;
+
+  ion-icon {
+    flex: none;
+    font-size: 20px;
+    color: var(--ion-color-primary);
+  }
+
+  .v-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    span {
+      font-size: 0.8rem;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  .v-amount {
+    font-weight: 700;
+  }
+}

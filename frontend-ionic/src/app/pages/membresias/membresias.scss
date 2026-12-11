@@ -1,0 +1,44 @@
+.subtitle,
+.hint {
+  margin: 8px 0 12px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.message {
+  font-size: 0.85rem;
+  margin: 8px 4px 0;
+}
+
+ion-item.selected {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+
+.status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.activa {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  &.por_vencer {
+    background: #fef3c7;
+    color: #b45309;
+  }
+
+  &.vencida {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  &.programada {
+    background: #e0e7ff;
+    color: #4338ca;
+  }
+}

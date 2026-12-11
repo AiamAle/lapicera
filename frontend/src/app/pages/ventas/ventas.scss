@@ -1,0 +1,213 @@
+h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.subtitle {
+  margin: 0 0 16px;
+  color: #64748b;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  input[type='text'] {
+    flex: 1;
+    max-width: 220px;
+  }
+
+  input[type='text'],
+  input[type='date'] {
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  button {
+    padding: 7px 14px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--brand, #2563eb);
+      color: var(--brand, #2563eb);
+    }
+  }
+}
+
+.empty-hint {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.export-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: #64748b;
+
+  button {
+    padding: 7px 14px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--brand, #2563eb);
+      color: var(--brand, #2563eb);
+    }
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  th {
+    text-align: left;
+    background: #f8fafc;
+    padding: 12px 16px;
+    font-size: 0.75rem;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 12px 16px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+  }
+
+  tr {
+    cursor: pointer;
+
+    &:hover {
+      background: #f8fafc;
+    }
+
+    &.cancelada {
+      opacity: 0.6;
+    }
+  }
+
+  .folio {
+    color: var(--brand, #2563eb);
+    font-weight: 600;
+  }
+
+  .num {
+    font-weight: 600;
+  }
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #dcfce7;
+  color: #16a34a;
+
+  &.cancelada {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+}
+
+.detail-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.back-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--brand, #2563eb);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.cancelled-note {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.cancel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+
+    input {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      width: 260px;
+    }
+  }
+}
+
+.cancel-btn,
+.confirm {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.confirm {
+  background: #dc2626;
+}
+
+.cancel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.dismiss {
+  background: #e2e8f0;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 0.85rem;
+}

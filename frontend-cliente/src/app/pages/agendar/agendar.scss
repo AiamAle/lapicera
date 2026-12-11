@@ -1,0 +1,142 @@
+// Botones de opción (servicio, persona, día y hora): blancos, y con el color de la papelería al elegirlos.
+.opt {
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  cursor: pointer;
+
+  &.selected {
+    background: var(--ion-color-primary);
+    border-color: var(--ion-color-primary);
+    color: #fff;
+
+    .opt-meta {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+    background: transparent;
+  }
+}
+
+.services {
+  display: grid;
+  gap: 8px;
+}
+
+.service {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  text-align: left;
+
+  .opt-name {
+    font-weight: 700;
+  }
+
+  .opt-meta {
+    flex: none;
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+// Los 14 días en una fila que se desliza con el dedo.
+.days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+
+.day {
+  flex: none;
+  width: 62px;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+
+  .day-top {
+    font-size: 0.75rem;
+  }
+
+  .day-num {
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .day-bottom {
+    min-height: 0.9em;
+    font-size: 0.6rem;
+  }
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  padding: 10px 0;
+  font-weight: 700;
+}
+
+.notes {
+  --background: #fff;
+  --border-radius: 14px;
+  margin-top: 20px;
+  border-radius: 14px;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+}
+
+ion-footer ion-toolbar {
+  --background: #fff;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  margin: 0 4px 6px;
+  font-size: 0.9rem;
+
+  span {
+    color: var(--ion-color-medium);
+  }
+
+  // "vie 5 de dic" → "Vie 5 de dic"
+  .cap {
+    display: inline-block;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+}

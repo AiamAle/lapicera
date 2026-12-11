@@ -1,0 +1,82 @@
+<div class="avisos">
+  <h1>Avisos</h1>
+  <p class="subtitle">Observaciones del turno, artículos que piden los clientes, y avisos del administrador</p>
+
+  <section class="form-card">
+    @if (auth.isAdmin()) {
+      <p class="form-hint">Este aviso lo verán todos los trabajadores.</p>
+    } @else {
+      <div class="type-toggle">
+        <button [class.active]="type() === 'observacion'" (click)="type.set('observacion')">
+          Observación
+        </button>
+        <button [class.active]="type() === 'producto_solicitado'" (click)="type.set('producto_solicitado')">
+          Producto solicitado
+        </button>
+      </div>
+    }
+
+    <textarea
+      rows="3"
+      [placeholder]="placeholder()"
+      [ngModel]="message()"
+      (ngModelChange)="message.set($event)"
+    ></textarea>
+
+    <div class="form-actions">
+      <button class="send-btn" [disabled]="sending() || !message().trim()" (click)="send()">
+        {{ sending() ? 'Enviando…' : 'Enviar aviso' }}
+      </button>
+      @if (sent()) {
+        <span class="sent-hint">✓ Aviso enviado</span>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+  </section>
+
+  <section class="list-section">
+    <div class="list-header">
+      <h2>{{ auth.isAdmin() ? 'Avisos recibidos' : 'Avisos del administrador' }}</h2>
+      @if (auth.isAdmin()) {
+        <select [ngModel]="filterType()" (ngModelChange)="filterType.set($event)">
+          <option value="todos">Todos</option>
+          <option value="observacion">Observaciones</option>
+          <option value="producto_solicitado">Productos solicitados</option>
+          <option value="aviso_admin">Avisos para trabajadores</option>
+        </select>
+      }
+    </div>
+
+    @if (!loading()) {
+      @if (filtered().length === 0) {
+        <p class="empty-hint">Sin avisos por ahora.</p>
+      } @else {
+        <ul class="notice-list">
+          @for (n of filtered(); track n.id) {
+            <li>
+              <div class="n-top">
+                <span
+                  class="badge"
+                  [class.producto]="n.type === 'producto_solicitado'"
+                  [class.admin]="n.type === 'aviso_admin'"
+                >
+                  {{ typeLabel(n.type) }}
+                </span>
+                <span class="n-meta">
+                  {{ n.creator?.name ?? '—' }} · {{ n.created_at | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+                @if (auth.isAdmin()) {
+                  <button class="remove-btn" (click)="remove(n.id)">Eliminar</button>
+                }
+              </div>
+              <p class="n-message">{{ n.message }}</p>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</div>

@@ -1,0 +1,54 @@
+<div class="login-page">
+  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>Lapicera</h1>
+    <p class="subtitle">{{ registering() ? 'Registrar mi negocio' : 'Sistema POS — Iniciar sesión' }}</p>
+
+    @if (registering()) {
+      <label>
+        Nombre del negocio
+        <input type="text" formControlName="businessName" autocomplete="organization" />
+      </label>
+
+      <label>
+        Tu nombre
+        <input type="text" formControlName="name" autocomplete="name" />
+      </label>
+
+      <label>
+        ID de suscripción
+        <input type="text" formControlName="subscriptionCode" placeholder="LAP-XXXX-XXXX" autocapitalize="characters" autocomplete="off" />
+      </label>
+      <p class="hint">Te lo da el administrador de Lapicera cuando pagas tu mensualidad.</p>
+    }
+
+    <label>
+      Usuario
+      <input type="text" formControlName="username" autocomplete="username" />
+    </label>
+
+    <label>
+      Contraseña
+      <input
+        type="password"
+        formControlName="password"
+        [attr.autocomplete]="registering() ? 'new-password' : 'current-password'"
+      />
+    </label>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">
+      @if (registering()) {
+        {{ loading() ? 'Registrando…' : 'Crear mi negocio' }}
+      } @else {
+        {{ loading() ? 'Entrando…' : 'Entrar' }}
+      }
+    </button>
+
+    <button type="button" class="mode-link" (click)="toggleMode()">
+      {{ registering() ? '¿Ya tienes cuenta? Inicia sesión' : '¿Negocio nuevo? Regístralo aquí' }}
+    </button>
+  </form>
+</div>

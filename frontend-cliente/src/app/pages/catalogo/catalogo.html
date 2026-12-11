@@ -1,0 +1,45 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Lapicera</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="content-max">
+    <h1 class="hero-title">Encuentra tu papelería</h1>
+    <p class="hint">Entra a su APP para agendar servicios y ver tu membresía.</p>
+
+    <ion-searchbar
+      placeholder="Nombre de la papelería"
+      [debounce]="300"
+      [value]="term()"
+      (ionInput)="term.set($event.detail.value ?? '')"
+    ></ion-searchbar>
+
+    @if (error()) {
+      <ion-text color="danger">
+        <p class="message">No hay conexión con Lapicera. Revisa tu internet.</p>
+      </ion-text>
+    } @else if (loading() && results().length === 0) {
+      <div class="center"><ion-spinner name="dots"></ion-spinner></div>
+    } @else if (results().length === 0) {
+      <p class="hint">No encontramos papelerías con ese nombre.</p>
+    }
+
+    <ion-list lines="none" class="results">
+      @for (b of results(); track b.id) {
+        <ion-item button [routerLink]="['/n', b.id]" class="biz" [detail]="true">
+          @if (b.logo_url) {
+            <img slot="start" class="biz-logo" [src]="apiUrl + b.logo_url" alt="" />
+          } @else {
+            <div slot="start" class="biz-logo biz-initial" [style.background]="b.primary_color">{{ b.name.charAt(0) }}</div>
+          }
+          <ion-label>
+            <h2>{{ b.name }}</h2>
+            <p>{{ b.address ?? 'Papelería en Lapicera' }}</p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  </div>
+</ion-content>

@@ -1,0 +1,103 @@
+<div class="shell">
+  <aside class="sidebar no-print">
+    <div class="brand">
+      @if (logoSrc(); as src) {
+        <img class="brand-logo" [src]="src" alt="" />
+      } @else {
+        <span class="brand-icon">✎</span>
+      }
+      <div>
+        <div class="brand-name">{{ auth.user()?.business?.name ?? 'Lapicera' }}</div>
+        <div class="brand-sub">LAPICERA POS</div>
+      </div>
+    </div>
+
+    <nav>
+      @if (auth.isAdmin()) {
+        <a routerLink="/inicio" routerLinkActive="active" class="nav-leaf">
+          <span class="nav-icon">🏠</span> Inicio
+        </a>
+      }
+      <a routerLink="/agenda" routerLinkActive="active" class="nav-leaf">
+        <span class="nav-icon">📅</span> Agenda
+      </a>
+
+      @for (group of visibleGroups(); track group.key) {
+        <button type="button" class="nav-group-header" (click)="toggleGroup(group.key)">
+          <span class="nav-icon">{{ group.icon }}</span>
+          <span class="nav-group-label">{{ group.label }}</span>
+          <span class="chevron" [class.open]="!isCollapsed(group.key)">▸</span>
+        </button>
+        @if (!isCollapsed(group.key)) {
+          @for (item of group.children; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="active" class="nav-child">{{ item.label }}</a>
+          }
+        }
+      }
+
+      @if (auth.isAdmin()) {
+        <a routerLink="/reportes" routerLinkActive="active" class="nav-leaf">
+          <span class="nav-icon">📊</span> Reportes
+        </a>
+        <a routerLink="/mi-negocio" routerLinkActive="active" class="nav-leaf">
+          <span class="nav-icon">🏪</span> Mi negocio
+        </a>
+      }
+    </nav>
+
+    <div class="user-box">
+      <div class="user-name">{{ auth.user()?.name }}</div>
+      <div class="user-role">{{ auth.isAdmin() ? 'Administrador' : 'Cajero' }}</div>
+      <button (click)="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+
+  @if (toasts().length > 0) {
+    <div class="toast-stack">
+      @for (t of toasts(); track t.key) {
+        <a class="toast" [routerLink]="t.link" (click)="dismissToast(t.key)">
+          <button class="toast-close" (click)="$event.stopPropagation(); $event.preventDefault(); dismissToast(t.key)">
+            ✕
+          </button>
+          <span class="toast-badge">{{ t.badge }}</span>
+          <p class="toast-msg">{{ t.message }}</p>
+          <span class="toast-meta">{{ t.meta }}</span>
+        </a>
+      }
+    </div>
+  }
+
+  @if (showOpeningPrompt()) {
+    <div class="modal-backdrop">
+      <div class="modal-card">
+        <h2>¿Con cuánto se abrió la caja hoy?</h2>
+        <p class="modal-hint">Se pregunta una sola vez al día — con esto ya no hace falta anotarlo de nuevo al cerrar la caja.</p>
+        @if (openingSaveError()) {
+          <p class="modal-error">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</p>
+        }
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Fondo inicial"
+          [ngModel]="openingAmountInput()"
+          (ngModelChange)="openingAmountInput.set($event)"
+        />
+        <div class="modal-actions">
+          <button
+            class="modal-save"
+            [disabled]="savingOpening() || openingAmountInput() === null"
+            (click)="saveOpening()"
+          >
+            {{ savingOpening() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button class="modal-skip" (click)="dismissOpeningPrompt()">Ahora no</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

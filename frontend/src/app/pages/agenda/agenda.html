@@ -1,0 +1,132 @@
+<div class="agenda">
+  <h1>Agenda</h1>
+  <p class="subtitle">Citas del día, quién las atiende y en qué van</p>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Citas</h2>
+        <input type="date" aria-label="Día" [ngModel]="date()" (ngModelChange)="onDateChange($event)" />
+      </div>
+
+      @if (listError()) {
+        <p class="error">{{ listError() }}</p>
+      }
+
+      @if (appointments().length === 0) {
+        <p class="hint">No hay citas este día.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Cliente</th>
+              <th>Servicio</th>
+              <th>Atiende</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of appointments(); track a.id) {
+              <tr [class.cancelled]="a.status === 'cancelada'">
+                <td class="time">{{ a.starts_at | date: 'HH:mm' }}–{{ a.ends_at | date: 'HH:mm' }}</td>
+                <td>
+                  <span class="name">{{ a.customer?.name }}</span>
+                  @if (a.created_by === null) {
+                    <span class="from-app" title="La apartó el cliente desde su APP">APP</span>
+                  }
+                  @if (a.notes) {
+                    <span class="notes">{{ a.notes }}</span>
+                  }
+                </td>
+                <td>{{ a.service?.name }}</td>
+                <td>
+                  <select aria-label="Atiende" [ngModel]="a.user_id" (ngModelChange)="change(a, { user_id: $event })">
+                    <option [ngValue]="null">Sin asignar</option>
+                    @for (s of staff(); track s.id) {
+                      <option [ngValue]="s.id">{{ s.name }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <select
+                    aria-label="Estado"
+                    [class]="'status ' + a.status"
+                    [ngModel]="a.status"
+                    (ngModelChange)="change(a, { status: $event })"
+                  >
+                    @for (s of statuses; track s) {
+                      <option [ngValue]="s">{{ statusLabel[s] }}</option>
+                    }
+                  </select>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Nueva cita</h2>
+
+      <label>
+        Cliente
+        <select [ngModel]="customerId()" (ngModelChange)="customerId.set($event)">
+          <option [ngValue]="null" disabled>Elige un cliente</option>
+          @for (c of customers(); track c.id) {
+            <option [ngValue]="c.id">{{ c.name }} ({{ c.customer_number }})</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Servicio
+        <select [ngModel]="serviceId()" (ngModelChange)="serviceId.set($event)">
+          <option [ngValue]="null" disabled>Elige un servicio</option>
+          @for (s of services(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }} · {{ s.duration_minutes }} min</option>
+          }
+        </select>
+      </label>
+      @if (services().length === 0) {
+        <p class="hint">Todavía no hay servicios: el administrador los da de alta en «Mi negocio».</p>
+      }
+
+      <div class="row">
+        <label>
+          Fecha y hora
+          <input type="datetime-local" [ngModel]="startsAt()" (ngModelChange)="startsAt.set($event)" />
+        </label>
+        <label>
+          Atiende
+          <select [ngModel]="userId()" (ngModelChange)="userId.set($event)">
+            <option [ngValue]="null">Sin asignar</option>
+            @for (s of staff(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Notas (opcional)
+        <input type="text" maxlength="255" placeholder="Ej. trae sus propias hojas" [ngModel]="notes()" (ngModelChange)="notes.set($event)" />
+      </label>
+
+      @if (formError()) {
+        <p class="error">{{ formError() }}</p>
+      }
+      @if (savedHint()) {
+        <p class="saved-hint">{{ savedHint() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="save-btn" [disabled]="saving()" (click)="create()">
+          {{ saving() ? 'Guardando…' : 'Agendar' }}
+        </button>
+      </div>
+      <p class="hint">La cita dura lo que dura el servicio y tiene que caer dentro del horario del negocio.</p>
+    </section>
+  </div>
+</div>

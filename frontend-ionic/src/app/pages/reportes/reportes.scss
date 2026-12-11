@@ -1,0 +1,168 @@
+.subtitle {
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+}
+
+.chart-card {
+  background: #fff;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+  }
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+
+  &.error {
+    color: var(--ion-color-danger);
+  }
+}
+
+ion-segment {
+  margin: -6px 0 14px;
+}
+
+// --- Barras (ventas 30 días) ---
+
+.bar-chart {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  height: 130px;
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+
+  .bar-track {
+    width: 100%;
+    height: 100px;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    background: var(--ion-color-primary);
+    border-radius: 2px 2px 0 0;
+    min-height: 2px;
+  }
+
+  .bar-label {
+    margin-top: 6px;
+    font-size: 0.65rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+// --- Dona (métodos de pago) ---
+
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut {
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+}
+
+.donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--ion-color-medium-shade, #475569);
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+// --- Listas rankeadas (más vendidos / compras por proveedor / vendedores) ---
+
+.rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  li {
+    display: grid;
+    grid-template-columns: 110px 1fr 60px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .r-name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .r-bar-track {
+    background: var(--ion-color-light-shade, #e2e8f0);
+    border-radius: 4px;
+    height: 10px;
+    display: flex;
+    overflow: hidden;
+
+    &.stacked .r-bar {
+      border-radius: 0;
+    }
+  }
+
+  .r-bar {
+    background: var(--ion-color-primary);
+    height: 100%;
+    min-width: 2px;
+
+    &.rate16 {
+      background: var(--ion-color-primary);
+    }
+
+    &.rate0 {
+      background: var(--ion-color-medium);
+    }
+  }
+
+  .r-qty {
+    color: var(--ion-color-medium);
+    text-align: right;
+  }
+}
+
+.legend-inline {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+}

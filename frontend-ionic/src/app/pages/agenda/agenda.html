@@ -1,0 +1,134 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Agenda</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Citas del día, quién las atiende y en qué van</p>
+
+  <ion-item>
+    <ion-input type="date" label="Día" labelPlacement="floating" [ngModel]="date()" (ngModelChange)="onDateChange($event)"></ion-input>
+  </ion-item>
+
+  @if (listError()) {
+    <ion-text color="danger">
+      <p class="message">{{ listError() }}</p>
+    </ion-text>
+  }
+
+  @if (appointments().length === 0) {
+    <p class="hint">No hay citas este día.</p>
+  } @else {
+    @for (a of appointments(); track a.id) {
+      <ion-list lines="full" class="appointment" [class.cancelled]="a.status === 'cancelada'">
+        <ion-item lines="none">
+          <ion-label class="ion-text-wrap">
+            <h3>
+              <span class="time">{{ a.starts_at | date: 'HH:mm' }}–{{ a.ends_at | date: 'HH:mm' }}</span>
+              · <span class="name">{{ a.customer?.name }}</span>
+              @if (a.created_by === null) {
+                <ion-badge color="primary" class="from-app">APP</ion-badge>
+              }
+            </h3>
+            <p>
+              {{ a.service?.name }}
+              @if (a.notes) {
+                · {{ a.notes }}
+              }
+            </p>
+          </ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Atiende" interface="popover" [ngModel]="a.user_id" (ngModelChange)="change(a, { user_id: $event })">
+            <ion-select-option [value]="null">Sin asignar</ion-select-option>
+            @for (s of staff(); track s.id) {
+              <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-select
+            label="Estado"
+            interface="popover"
+            [class]="'status ' + a.status"
+            [ngModel]="a.status"
+            (ngModelChange)="change(a, { status: $event })"
+          >
+            @for (s of statuses; track s) {
+              <ion-select-option [value]="s">{{ statusLabel[s] }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+      </ion-list>
+    }
+  }
+
+  <h2 class="section-title">Nueva cita</h2>
+  <ion-list lines="full">
+    <ion-item>
+      <ion-select
+        label="Cliente"
+        labelPlacement="floating"
+        interface="popover"
+        placeholder="Elige un cliente"
+        [ngModel]="customerId()"
+        (ngModelChange)="customerId.set($event)"
+      >
+        @for (c of customers(); track c.id) {
+          <ion-select-option [value]="c.id">{{ c.name }} ({{ c.customer_number }})</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select
+        label="Servicio"
+        labelPlacement="floating"
+        interface="popover"
+        placeholder="Elige un servicio"
+        [ngModel]="serviceId()"
+        (ngModelChange)="serviceId.set($event)"
+      >
+        @for (s of services(); track s.id) {
+          <ion-select-option [value]="s.id">{{ s.name }} · {{ s.duration_minutes }} min</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-input type="datetime-local" label="Fecha y hora" labelPlacement="stacked" [ngModel]="startsAt()" (ngModelChange)="startsAt.set($event)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-select label="Atiende" labelPlacement="stacked" interface="popover" [ngModel]="userId()" (ngModelChange)="userId.set($event)">
+        <ion-select-option [value]="null">Sin asignar</ion-select-option>
+        @for (s of staff(); track s.id) {
+          <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-input label="Notas (opcional)" labelPlacement="floating" maxlength="255" placeholder="Ej. trae sus propias hojas" [ngModel]="notes()" (ngModelChange)="notes.set($event)"></ion-input>
+    </ion-item>
+  </ion-list>
+  @if (services().length === 0) {
+    <p class="hint">Todavía no hay servicios: el administrador los da de alta en «Mi negocio».</p>
+  }
+
+  @if (formError()) {
+    <ion-text color="danger">
+      <p class="message">{{ formError() }}</p>
+    </ion-text>
+  }
+  @if (savedHint()) {
+    <ion-text color="success">
+      <p class="message">{{ savedHint() }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" class="ion-margin-top" [disabled]="saving()" (click)="create()">
+    {{ saving() ? 'Guardando…' : 'Agendar' }}
+  </ion-button>
+  <p class="hint">La cita dura lo que dura el servicio y tiene que caer dentro del horario del negocio.</p>
+</ion-content>

@@ -1,0 +1,297 @@
+<div class="proveedores">
+  <h1>Proveedores</h1>
+  <p class="subtitle">Proveedores, compras registradas y reporte de IVA por proveedor</p>
+
+  <div class="tabs">
+    <button [class.active]="activeTab() === 'proveedores'" (click)="setTab('proveedores')">
+      Proveedores
+    </button>
+    <button [class.active]="activeTab() === 'compra'" (click)="setTab('compra')">
+      Registrar compra
+    </button>
+    <button [class.active]="activeTab() === 'reporte'" (click)="setTab('reporte')">
+      Reporte mensual/anual
+    </button>
+  </div>
+
+  @if (activeTab() === 'proveedores') {
+    <div class="grid">
+      <section class="list-panel">
+        <ul>
+          @for (s of suppliers(); track s.id) {
+            <li [class.selected]="editingSupplierId() === s.id" (click)="selectSupplier(s)">
+              <div>
+                <div class="s-name">{{ s.name }}</div>
+                <div class="s-meta">{{ s.contact_name }} @if (s.phone) { · {{ s.phone }} }</div>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="form-panel">
+        <h2>{{ editingSupplierId() ? 'Editar proveedor' : 'Registrar proveedor' }}</h2>
+        <form [formGroup]="supplierForm" (ngSubmit)="saveSupplier()">
+          <label>
+            Nombre / razón social
+            <input type="text" formControlName="name" />
+          </label>
+          <label>
+            Persona de contacto
+            <input type="text" formControlName="contact_name" />
+          </label>
+          <div class="row">
+            <label>
+              Teléfono
+              <input type="text" formControlName="phone" />
+            </label>
+            <label>
+              Correo
+              <input type="email" formControlName="email" />
+            </label>
+          </div>
+          <label>
+            Clave SAT
+            <input type="text" formControlName="clave_sat" placeholder="Para facturar los artículos" />
+          </label>
+
+          @if (supplierError()) {
+            <p class="error">{{ supplierError() }}</p>
+          }
+
+          <div class="actions">
+            <button type="submit" class="save-btn" [disabled]="savingSupplier()">
+              {{ savingSupplier() ? 'Guardando…' : 'Guardar' }}
+            </button>
+            <button type="button" class="cancel-btn" (click)="newSupplier()">Cancelar</button>
+            @if (editingSupplierId(); as id) {
+              <button type="button" class="deactivate-btn" (click)="deleteSupplier(id)">Eliminar</button>
+            }
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+
+  @if (activeTab() === 'compra') {
+    <section class="purchase-panel">
+      <div class="row">
+        <label>
+          Proveedor
+          <select [ngModel]="purchaseSupplierId()" (ngModelChange)="purchaseSupplierId.set($event)">
+            <option [ngValue]="null" disabled>Selecciona un proveedor</option>
+            @for (s of suppliers(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Fecha
+          <input type="date" [ngModel]="purchaseDate()" (ngModelChange)="purchaseDate.set($event)" />
+        </label>
+      </div>
+      <label>
+        Notas (opcional)
+        <input type="text" [ngModel]="purchaseNotes()" (ngModelChange)="purchaseNotes.set($event)" />
+      </label>
+
+      <h3>Productos comprados</h3>
+      <div class="add-line-row">
+        <select [ngModel]="productToAdd()" (ngModelChange)="productToAdd.set($event)">
+          <option [ngValue]="null" disabled>Selecciona un producto</option>
+          @for (p of allProducts(); track p.id) {
+            <option [ngValue]="p.id">{{ p.name }} ({{ +p.tax_rate > 0 ? '16%' : '0%' }})</option>
+          }
+        </select>
+        <input
+          type="number"
+          min="1"
+          placeholder="Cant."
+          [ngModel]="quantityToAdd()"
+          (ngModelChange)="quantityToAdd.set($event)"
+        />
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Costo unit."
+          [ngModel]="unitCostToAdd()"
+          (ngModelChange)="unitCostToAdd.set($event)"
+        />
+        <button type="button" (click)="addPurchaseLine()">Agregar</button>
+      </div>
+
+      <p class="cfdi-hint">Datos de la factura del proveedor (opcional, como en su comprobante):</p>
+      <div class="add-line-row-cfdi">
+        <label>
+          Clave SAT
+          <input
+            type="text"
+            placeholder="Ej. 48102100"
+            [ngModel]="claveSatToAdd()"
+            (ngModelChange)="claveSatToAdd.set($event)"
+          />
+        </label>
+        <label>
+          No. identificación
+          <input type="text" [ngModel]="identificacionToAdd()" (ngModelChange)="identificacionToAdd.set($event)" />
+        </label>
+        <label>
+          Clave de unidad
+          <input
+            type="text"
+            placeholder="Ej. H87"
+            [ngModel]="claveUnidadToAdd()"
+            (ngModelChange)="claveUnidadToAdd.set($event)"
+          />
+        </label>
+        <label>
+          Unidad
+          <input
+            type="text"
+            placeholder="Ej. Pieza"
+            [ngModel]="unidadToAdd()"
+            (ngModelChange)="unidadToAdd.set($event)"
+          />
+        </label>
+        <label>
+          Descuento
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [ngModel]="discountToAdd()"
+            (ngModelChange)="discountToAdd.set($event)"
+          />
+        </label>
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            [ngModel]="isTaxObjectToAdd()"
+            (ngModelChange)="isTaxObjectToAdd.set($event)"
+          />
+          Objeto de impuesto
+        </label>
+      </div>
+
+      @if (purchaseLines().length > 0) {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Clave SAT</th>
+                <th>Tasa</th>
+                <th>Cant.</th>
+                <th>Costo unit.</th>
+                <th>Descuento</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of purchaseLines(); track l.productId) {
+                <tr>
+                  <td>{{ l.name }}</td>
+                  <td>{{ l.claveSat || '—' }}</td>
+                  <td>{{ l.taxRate > 0 ? '16%' : '0%' }}</td>
+                  <td class="num">{{ l.quantity }}</td>
+                  <td class="num">${{ l.unitCost.toFixed(2) }}</td>
+                  <td class="num">${{ l.discount.toFixed(2) }}</td>
+                  <td class="num">${{ (l.quantity * l.unitCost - l.discount).toFixed(2) }}</td>
+                  <td><button class="remove-btn" (click)="removePurchaseLine(l.productId)">×</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="purchase-totals">
+          <div class="t-line"><span>Subtotal tasa 16%</span><span>${{ purchaseSubtotal16().toFixed(2) }}</span></div>
+          <div class="t-line"><span>Subtotal tasa 0%</span><span>${{ purchaseSubtotal0().toFixed(2) }}</span></div>
+          <div class="t-line total"><strong>Total</strong><strong>${{ purchaseTotal().toFixed(2) }}</strong></div>
+        </div>
+      }
+
+      @if (purchaseError()) {
+        <p class="error">{{ purchaseError() }}</p>
+      }
+      @if (purchaseSuccessMsg()) {
+        <p class="success">{{ purchaseSuccessMsg() }}</p>
+      }
+
+      <button
+        type="button"
+        class="save-purchase-btn"
+        [disabled]="savingPurchase() || purchaseLines().length === 0"
+        (click)="savePurchase()"
+      >
+        {{ savingPurchase() ? 'Guardando…' : 'Registrar compra (sube el stock)' }}
+      </button>
+    </section>
+  }
+
+  @if (activeTab() === 'reporte') {
+    <section class="report-panel">
+      <div class="report-filters">
+        <label>
+          Año
+          <input
+            type="number"
+            [ngModel]="reportYear()"
+            (ngModelChange)="reportYear.set($event)"
+          />
+        </label>
+        <label>
+          Mes
+          <select
+            [ngModel]="reportMonth()"
+            (ngModelChange)="reportMonth.set($event)"
+          >
+            <option [ngValue]="null">Todo el año</option>
+            @for (m of months; track m; let i = $index) {
+              <option [ngValue]="i + 1">{{ m }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" (click)="runReport()">Ver reporte</button>
+        <button type="button" (click)="exportReport()">Exportar a Excel</button>
+      </div>
+
+      @if (!loadingReport()) {
+        @if (reportRows().length === 0) {
+          <p class="empty-hint">No hay compras registradas en ese periodo.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Proveedor</th>
+                <th>Tasa 16%</th>
+                <th>Tasa 0%</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of reportRows(); track r.supplier_id) {
+                <tr>
+                  <td>{{ r.supplier_name }}</td>
+                  <td class="num">${{ (+r.subtotal_16).toFixed(2) }}</td>
+                  <td class="num">${{ (+r.subtotal_0).toFixed(2) }}</td>
+                  <td class="num">${{ (+r.total).toFixed(2) }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>Total general</td>
+                <td></td>
+                <td></td>
+                <td class="num">${{ reportGrandTotal().toFixed(2) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        }
+      }
+    </section>
+  }
+</div>

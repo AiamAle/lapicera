@@ -1,0 +1,59 @@
+.subtitle,
+.hint {
+  margin: 8px 0 12px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.message {
+  font-size: 0.85rem;
+  margin: 8px 4px 0;
+}
+
+.appointment {
+  margin: 12px 0;
+  border: 1px solid var(--ion-color-light-shade);
+  border-radius: 10px;
+  padding: 0;
+
+  .time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  .from-app {
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  &.cancelled {
+    .time,
+    .name {
+      color: var(--ion-color-medium);
+      text-decoration: line-through;
+    }
+  }
+}
+
+ion-select.status::part(text) {
+  font-weight: 600;
+}
+
+ion-select.pendiente::part(text) {
+  color: #b45309;
+}
+
+ion-select.confirmada::part(text) {
+  color: #4338ca;
+}
+
+ion-select.atendida::part(text) {
+  color: #15803d;
+}
+
+ion-select.cancelada::part(text) {
+  color: var(--ion-color-medium);
+}

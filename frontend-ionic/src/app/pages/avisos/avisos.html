@@ -1,0 +1,99 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Avisos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">
+    Observaciones del turno, artículos que piden los clientes, y avisos del administrador
+  </p>
+
+  <ion-card class="form-card">
+    <ion-card-content>
+      @if (auth.isAdmin()) {
+        <p class="form-hint">Este aviso lo verán todos los trabajadores.</p>
+      } @else {
+        <ion-segment [value]="type()" (ionChange)="type.set($any($event.detail.value))">
+          <ion-segment-button value="observacion">
+            <ion-label>Observación</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="producto_solicitado">
+            <ion-label>Producto solicitado</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      }
+
+      <ion-textarea
+        class="ion-margin-top"
+        [autoGrow]="true"
+        rows="3"
+        [placeholder]="placeholder()"
+        [value]="message()"
+        (ionInput)="message.set($event.detail.value ?? '')"
+      ></ion-textarea>
+
+      <div class="form-actions">
+        <ion-button [disabled]="sending() || !message().trim()" (click)="send()">
+          {{ sending() ? 'Enviando…' : 'Enviar aviso' }}
+        </ion-button>
+        @if (sent()) {
+          <ion-text color="success" class="sent-hint">✓ Aviso enviado</ion-text>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <ion-text color="danger">
+          <p class="error">{{ errorMessage() }}</p>
+        </ion-text>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <div class="list-header">
+    <h2 class="section-title">{{ auth.isAdmin() ? 'Avisos recibidos' : 'Avisos del administrador' }}</h2>
+    @if (auth.isAdmin()) {
+      <ion-select
+        class="type-filter"
+        interface="popover"
+        [value]="filterType()"
+        (ionChange)="filterType.set($any($event.detail.value))"
+      >
+        <ion-select-option value="todos">Todos</ion-select-option>
+        <ion-select-option value="observacion">Observaciones</ion-select-option>
+        <ion-select-option value="producto_solicitado">Productos solicitados</ion-select-option>
+        <ion-select-option value="aviso_admin">Avisos para trabajadores</ion-select-option>
+      </ion-select>
+    }
+  </div>
+
+  @if (!loading()) {
+    @if (filtered().length === 0) {
+      <p class="empty-hint">Sin avisos por ahora.</p>
+    } @else {
+      <ion-list>
+        @for (n of filtered(); track n.id) {
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <div class="n-top">
+                <ion-badge [color]="badgeColor(n.type)">{{ typeLabel(n.type) }}</ion-badge>
+                <span class="n-meta">
+                  {{ n.creator?.name ?? '—' }} · {{ n.created_at | date: 'dd/MM/yyyy HH:mm' }}
+                </span>
+              </div>
+              <p class="n-message">{{ n.message }}</p>
+            </ion-label>
+            @if (auth.isAdmin()) {
+              <ion-button slot="end" fill="clear" color="danger" (click)="remove(n.id)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            }
+          </ion-item>
+        }
+      </ion-list>
+    }
+  }
+</ion-content>

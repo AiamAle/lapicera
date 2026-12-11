@@ -1,0 +1,176 @@
+.ticket-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.preview-label {
+  text-align: center;
+  color: #64748b;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.ticket {
+  width: 219px; // ≈58mm a 96dpi, mismo ancho que la impresora térmica real
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  padding: 16px 12px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  // Todo el ticket en negritas (a pedido, dos veces) — 900 en vez de 700:
+  // el "bold" normal ya se veía tenue en la impresora térmica real, así
+  // que se sube al máximo peso estándar de CSS para que se note de verdad.
+  font-weight: 900;
+  text-transform: uppercase; // todo el ticket en mayúsculas (a pedido, diseño tipo "abarrotes")
+
+  // Solo aparece cuando ya se imprimió una vez y el botón pasó a "Imprimir
+  // copia" (ver ticket.ts/html) — distingue una reimpresión del ticket
+  // original, en pantalla y en papel.
+  .copy-label {
+    text-align: center;
+    margin: 0 0 8px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+  }
+
+  .notice {
+    text-align: center;
+    font-size: 0.7rem;
+    margin: 0 0 8px;
+    color: #475569;
+  }
+
+  .store-logo {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    margin: 0 auto 6px;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 1rem;
+    margin: 0 0 4px;
+  }
+
+  .store-info {
+    text-align: center;
+    margin: 0;
+    color: #475569;
+  }
+
+  hr {
+    border: none;
+    border-top: 3px double #334155; // línea doble tipo "====" (a pedido, diseño tipo "abarrotes")
+    margin: 10px 0;
+  }
+
+  .line {
+    display: flex;
+    justify-content: space-between;
+    margin: 2px 0;
+  }
+
+  // Encabezado de la lista de productos ("Cant. Producto" / "Importe") —
+  // más chico y gris para distinguirlo de las líneas de producto de abajo.
+  .header-row {
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+
+  .item-count {
+    margin: 6px 0;
+  }
+
+  // Subtotal, IVA, Total, método de pago, pago con y cambio — un poco más
+  // grandes que el resto para que resalten, como en el diseño de referencia.
+  .totals-block {
+    font-size: 0.9rem;
+
+    hr {
+      margin: 6px 0;
+    }
+  }
+
+  .total {
+    font-size: 1.05rem;
+  }
+
+  .thanks {
+    text-align: center;
+    font-weight: 900;
+    margin: 0;
+  }
+}
+
+.actions button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ion-color-primary, #2563eb);
+  color: #fff;
+  cursor: pointer;
+}
+
+/*
+ * "Vista previa antes de imprimir": lo que se ve en pantalla es
+ * exactamente lo que se manda a imprimir — un solo ticket por trabajo de
+ * impresión. Si se necesita otra copia física, es una segunda impresión
+ * a propósito (botón "Imprimir copia"), no algo automático — así nunca
+ * salen dos pegadas cuando solo hacía falta una.
+ *
+ * Impresora térmica de 58mm de papel / ~48mm imprimible (ajustar aquí si
+ * algún día cambia de impresora: @page y el width de .ticket, ambos
+ * comentados más abajo con el porqué de cada medida).
+ */
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  // El ".no-print { display: none }" real vive en styles.scss (global) —
+  // aquí adentro no serviría para nada fuera de este componente. Ver el
+  // comentario ahí para el porqué.
+
+  // Sin centrar (flush-left): <app-ticket> se usa dentro de un
+  // flex-container que lo centra (POS y Ventas, cada uno en su propia
+  // pantalla) — sin esto, aunque .ticket pida un ancho fijo, ese ancho se
+  // resuelve contra un contenedor que se encoge a su contenido en vez de
+  // llenar la página, y de paso queda centrado en vez de pegado al borde
+  // por donde el cabezal empieza a imprimir de verdad. Fijar el ancho
+  // aquí, en el host del componente, evita tener que tocar el CSS de
+  // POS/Ventas (que además no podría alcanzar esto de todos modos, por la
+  // misma razón que .no-print).
+  :host {
+    display: block;
+    width: 100%;
+  }
+
+  .ticket-wrap {
+    align-items: stretch;
+  }
+
+  // Ancho de impresión REAL de una térmica de 58mm: el rollo mide 58mm,
+  // pero el cabezal solo alcanza a imprimir sobre unos 48mm de eso — los
+  // otros ~10mm son margen mecánico que el papel tiene pero el cabezal
+  // nunca toca. Antes .ticket pedía 100% (o antes de eso, 58mm fijo), y
+  // en la impresora real ese sobrante de ancho no se recortaba parejo:
+  // el texto pegado a la izquierda sobrevivía casi completo pero lo que
+  // colgaba del lado derecho (el precio de cada línea, alineado a la
+  // derecha con space-between) se cortaba primero y peor — por eso
+  // "Subtotal" se veía completo pero su "$50.00" desaparecía casi entero.
+  // 48mm es la medida típica segura entre impresoras 58mm de este tipo; si
+  // en la de la tienda todavía se corta un poco, el siguiente ajuste es
+  // achicar únicamente este número (47mm, 46mm...) hasta que quepa.
+  .ticket {
+    width: 48mm;
+    margin: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

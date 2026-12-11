@@ -1,0 +1,243 @@
+/* Hojas de estilo base de Ionic — igual que genera `ionic start`. Solo las
+   piezas que de verdad se usan (core/normalize/structure/typography/display);
+   el resto (float, text-transform, flex-utils…) se deja fuera hasta que algo
+   las necesite de verdad. */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+// Sin estos dos, las clases ion-padding, ion-margin-top e ion-text-wrap que
+// ya usan las pantallas no hacían nada (el contenido quedaba pegado al borde).
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/text-alignment.css";
+
+@import "./theme/variables.scss";
+
+// ---------------------------------------------------------------------------
+// Diseño de la APP: mismo lenguaje que la APP del cliente (barra con el color
+// del negocio, tarjetas blancas redondeadas y campos con su recuadro). Va aquí
+// para que todas las pantallas lo tomen sin repetirlo en cada una.
+// ---------------------------------------------------------------------------
+:root {
+  --app-radius: 16px;
+  --app-field-radius: 12px;
+  --app-field-border: #cfd8e3;
+  --app-line: #e8edf3;
+  --app-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --ion-item-background: #fff;
+  --ion-item-border-color: var(--app-line);
+}
+
+// Barra superior con el color del negocio, como en la APP del cliente.
+ion-header ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  // En iPhone los botones de la barra (menú, «Suspendidas»…) usan este color; sin él salen del mismo color que la barra.
+  --ion-toolbar-color: var(--ion-color-primary-contrast);
+  --border-width: 0;
+}
+
+ion-header.header-md {
+  box-shadow: none;
+}
+
+// !important: el estilo de iPhone del buscador (más específico) lo dejaba transparente sobre la barra.
+ion-toolbar ion-searchbar {
+  --background: #fff !important;
+  --border-radius: 12px !important;
+  --box-shadow: none !important;
+  --color: #0f172a !important;
+  --placeholder-color: #64748b !important;
+  --placeholder-opacity: 1 !important;
+  --icon-color: #64748b !important;
+  --clear-button-color: #64748b !important;
+  padding-top: 2px;
+  padding-bottom: 10px;
+}
+
+// En tableta o PC el contenido no se estira de orilla a orilla.
+ion-content.ion-padding {
+  --padding-start: max(16px, calc((100% - 880px) / 2));
+  --padding-end: max(16px, calc((100% - 880px) / 2));
+}
+
+// Listas = tarjetas blancas.
+ion-content ion-list {
+  margin: 0 0 16px;
+  padding: 4px 0;
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+}
+
+ion-content ion-list ion-item:last-of-type {
+  --inner-border-width: 0;
+}
+
+ion-card {
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+
+ion-card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+// En iPhone el subtítulo de la tarjeta sale en mayúsculas; ahí van notas que escribe la gente.
+ion-card-subtitle {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+ion-thumbnail {
+  --border-radius: 10px;
+}
+
+// Campos donde se escribe o se elige: con su recuadro, para que se vea dónde van los datos.
+ion-item:has(> ion-input),
+ion-item:has(> ion-textarea),
+ion-item:has(> ion-select.select-label-placement-floating),
+ion-item:has(> ion-select.select-label-placement-stacked) {
+  // !important: las líneas de ion-list (más específicas) le quitaban el recuadro dentro de una lista.
+  --background: #fff;
+  --border-width: 1px !important;
+  --border-style: solid;
+  --border-color: var(--app-field-border);
+  --border-radius: var(--app-field-radius);
+  --inner-border-width: 0 !important;
+  --padding-start: 14px;
+  --inner-padding-end: 10px;
+  --min-height: 56px;
+  margin: 0 0 12px;
+  border-radius: var(--app-field-radius);
+  transition: box-shadow 0.15s;
+}
+
+ion-list ion-item:has(> ion-input),
+ion-list ion-item:has(> ion-textarea),
+ion-list ion-item:has(> ion-select.select-label-placement-floating),
+ion-list ion-item:has(> ion-select.select-label-placement-stacked) {
+  margin: 10px 12px;
+}
+
+// Los que traen fill="outline" (solo se dibuja en Android): mismo fondo y borde que los demás.
+ion-input.input-fill-outline,
+ion-textarea.textarea-fill-outline,
+ion-select.select-fill-outline {
+  --background: #fff;
+  --border-color: var(--app-field-border);
+  --border-radius: var(--app-field-radius);
+}
+
+// Campos sueltos (fuera de un ion-item). En md, los que ya traen fill="outline" se quedan con el suyo.
+ion-input:not(.in-item):not(.md.input-fill-outline):not(.md.input-fill-solid),
+ion-textarea:not(.in-item):not(.md.textarea-fill-outline):not(.md.textarea-fill-solid),
+ion-select:not(.in-item):not(.md.select-fill-outline):not(.md.select-fill-solid) {
+  // El fondo va en el recuadro (redondeado); por dentro, transparente para no tapar el borde.
+  --background: transparent;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --border-width: 0;
+  --highlight-height: 0;
+  border: 1px solid var(--app-field-border);
+  border-radius: var(--app-field-radius);
+  background: #fff;
+}
+
+ion-input.has-focus:not(.in-item):not(.md.input-fill-outline),
+ion-textarea.has-focus:not(.in-item):not(.md.textarea-fill-outline) {
+  border-color: var(--ion-color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.15);
+}
+
+ion-item:has(> .has-focus) {
+  --border-color: var(--ion-color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.15);
+}
+
+ion-button {
+  --border-radius: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+
+ion-button.button-small {
+  white-space: nowrap;
+}
+
+ion-content ion-button.button-md:not(.button-small),
+ion-footer ion-button.button-md:not(.button-small) {
+  height: 44px;
+}
+
+// Selector de opciones (Efectivo/Tarjeta, Hoy/Semana…) como botones de una pieza.
+ion-segment {
+  --background: #e2e8f0;
+  padding: 3px;
+  border-radius: 12px;
+}
+
+ion-segment-button {
+  --border-radius: 10px;
+  --indicator-height: 0;
+  --indicator-box-shadow: none;
+  --background-checked: #fff;
+  --color: #475569;
+  --color-checked: var(--ion-color-primary);
+  min-height: 38px;
+  margin: 0;
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+
+ion-segment-button.segment-button-checked {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+// Dentro de la barra de color: riel translúcido y la opción elegida en blanco.
+ion-toolbar ion-segment {
+  --background: rgba(255, 255, 255, 0.18);
+  width: auto;
+  margin: 0 12px 10px;
+}
+
+ion-toolbar ion-segment-button {
+  --color: rgba(255, 255, 255, 0.9);
+}
+
+ion-badge {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+// Mismas piezas que la APP del cliente.
+.card {
+  background: #fff;
+  border-radius: var(--app-radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--app-shadow);
+}
+
+.section-title {
+  margin: 24px 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium-shade);
+}
+
+// Misma regla que frontend/ (PC): el ticket de venta se imprime desde el
+// navegador y algunos botones alrededor no deben salir en el papel.
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

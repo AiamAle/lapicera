@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Lapicera · Administración</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="auth.logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Hola, {{ auth.user()?.name }}. Cada negocio paga ${{ price() | number: '1.0-2' }} al mes.</p>
+
+  <div class="stats">
+    <div class="stat"><strong>{{ activeCount() }}</strong><span>al corriente</span></div>
+    <div class="stat" [class.bad]="expiredCount() > 0"><strong>{{ expiredCount() }}</strong><span>vencidos</span></div>
+    <div class="stat"><strong>${{ overview()?.income_this_month ?? 0 | number: '1.0-2' }}</strong><span>cobrado este mes</span></div>
+  </div>
+
+  @if (error()) {
+    <ion-text color="danger">
+      <p class="message">{{ error() }}</p>
+    </ion-text>
+  }
+
+  <h2 class="section-title">Nuevo ID de suscripción</h2>
+  <p class="hint">Cuando un tendero te pague, genera su ID y dáselo: lo escribe en «¿Negocio nuevo? Regístralo aquí».</p>
+  <ion-list lines="full">
+    <ion-item>
+      <ion-input label="Meses pagados" labelPlacement="floating" type="number" min="1" max="12" [ngModel]="months()" (ngModelChange)="months.set($event)"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input label="¿Quién pagó? (nota)" labelPlacement="floating" maxlength="255" placeholder="Ej. Papelería El Lápiz, efectivo" [ngModel]="note()" (ngModelChange)="note.set($event)"></ion-input>
+    </ion-item>
+  </ion-list>
+  <ion-button expand="block" class="ion-margin-top" [disabled]="issuing()" (click)="issue()">
+    {{ issuing() ? 'Generando…' : 'Generar ID · $' + ((months() || 0) * price() | number: '1.0-2') }}
+  </ion-button>
+
+  @if (issued(); as code) {
+    <div class="issued">
+      <span>ID para {{ code.note || 'el negocio nuevo' }} ({{ code.months }} {{ code.months === 1 ? 'mes' : 'meses' }})</span>
+      <strong class="code">{{ code.code }}</strong>
+      <ion-button size="small" fill="outline" (click)="copy(code.code)">{{ copied() ? '✓ Copiado' : 'Copiar' }}</ion-button>
+    </div>
+  }
+
+  <h2 class="section-title">Negocios</h2>
+  @if ((overview()?.businesses ?? []).length === 0) {
+    <p class="hint">Todavía no hay negocios.</p>
+  } @else {
+    <ion-list lines="full">
+      @for (b of overview()!.businesses; track b.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <h3>{{ b.name }}</h3>
+            <p>{{ b.owner ? b.owner.name + ' · ' + b.owner.username : 'Sin dueño' }}</p>
+            <p>Pagado hasta: {{ b.paid_until ? (b.paid_until | date: 'dd/MM/yyyy') : '—' }}</p>
+            <ion-badge [color]="badgeColor[status(b).tone]">{{ status(b).label }}</ion-badge>
+          </ion-label>
+          <ion-button slot="end" fill="clear" size="small" (click)="renew(b)">Renovar 1 mes</ion-button>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <h2 class="section-title">IDs y cobros</h2>
+  @if ((overview()?.codes ?? []).length === 0) {
+    <p class="hint">Aquí aparece cada ID que generes y cada renovación.</p>
+  } @else {
+    <ion-list lines="full">
+      @for (c of overview()!.codes; track c.id) {
+        <ion-item>
+          <ion-label class="ion-text-wrap">
+            <h3 class="code-cell">{{ c.code }}</h3>
+            <p>{{ c.note ?? 'Sin nota' }} · {{ c.months }} {{ c.months === 1 ? 'mes' : 'meses' }} · {{ c.created_at | date: 'dd/MM/yyyy' }}</p>
+            @if (c.used_at) {
+              <p>{{ c.note === 'Renovación' ? 'Renovó' : 'Lo usó' }} {{ c.business?.name ?? 'un negocio' }}</p>
+            } @else {
+              <ion-badge color="warning">Sin usar</ion-badge>
+            }
+          </ion-label>
+          <ion-note slot="end">${{ c.amount | number: '1.0-2' }}</ion-note>
+          @if (!c.used_at) {
+            <ion-button slot="end" fill="clear" size="small" color="danger" (click)="cancel(c)">Cancelar</ion-button>
+          }
+        </ion-item>
+      }
+    </ion-list>
+  }
+</ion-content>

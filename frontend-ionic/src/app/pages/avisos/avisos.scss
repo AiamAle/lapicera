@@ -1,0 +1,63 @@
+.subtitle {
+  color: var(--ion-color-medium);
+  margin-top: 0;
+}
+
+.form-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+  margin-top: 0;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.sent-hint {
+  font-size: 0.85rem;
+}
+
+.error {
+  font-size: 0.85rem;
+  margin: 8px 0 0;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+}
+
+.type-filter {
+  flex: none;
+  width: 150px;
+  min-height: 42px;
+}
+
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.n-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.n-meta {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.n-message {
+  margin: 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}

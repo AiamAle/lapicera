@@ -1,0 +1,61 @@
+// La portada toma el color de la papelería (applyBrand pinta --ion-color-primary).
+.hero {
+  background: linear-gradient(160deg, var(--ion-color-primary), var(--ion-color-primary-shade));
+  color: #fff;
+  text-align: center;
+  padding: calc(36px + env(safe-area-inset-top)) 24px 56px;
+
+  h1 {
+    margin: 14px 0 4px;
+    font-size: 1.6rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0 auto;
+    max-width: 320px;
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+}
+
+.hero-logo {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto;
+  border-radius: 24px;
+  object-fit: cover;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.hero-logo.biz-initial {
+  font-size: 2.4rem;
+  color: var(--ion-color-primary);
+}
+
+.form-card {
+  margin-top: -40px;
+  padding: 18px 16px 20px;
+
+  ion-segment {
+    margin-bottom: 8px;
+  }
+}
+
+.small {
+  font-size: 0.8rem;
+  text-align: center;
+  margin-top: 14px;
+}
+
+.gone {
+  text-align: center;
+  padding-top: 25vh;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding-top: 40vh;
+}

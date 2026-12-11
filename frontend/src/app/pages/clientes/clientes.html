@@ -1,0 +1,93 @@
+<div class="clientes">
+  <h1>Clientes</h1>
+  <p class="subtitle">Clientes frecuentes: con membresía ganan saldo al instante (la mitad de su descuento) para su siguiente compra</p>
+
+  <div class="grid">
+    <section class="list-panel">
+      <input
+        type="text"
+        placeholder="Buscar por nombre o número…"
+        [value]="filterTerm()"
+        (input)="filterTerm.set($any($event.target).value)"
+      />
+
+      <ul>
+        @for (c of filteredCustomers(); track c.id) {
+          <li [class.selected]="editingId() === c.id" (click)="selectCustomer(c)">
+            <div>
+              <div class="c-name">{{ c.name }}</div>
+              <div class="c-meta">{{ c.customer_number }} @if (c.phone) { · {{ c.phone }} }</div>
+            </div>
+            @if (c.has_app) {
+              <span class="c-app" title="Entra a la APP del cliente">APP</span>
+            }
+            @if (!c.active) {
+              <span class="c-inactive">Inactivo</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="form-panel">
+      <h2>{{ editingId() ? 'Editar cliente' : 'Registrar cliente' }}</h2>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label>
+          Nombre completo
+          <input type="text" formControlName="name" />
+        </label>
+        <label>
+          Teléfono
+          <input type="text" formControlName="phone" />
+        </label>
+        <label>
+          Contraseña para la APP (opcional)
+          <input type="password" formControlName="appPassword" autocomplete="new-password" />
+        </label>
+        <p class="app-hint">
+          {{ editing()?.has_app ? 'Ya entra a la APP de la papelería con su teléfono. Escribe otra para cambiarla.' : 'Con una contraseña, el cliente entra a la APP de la papelería con su teléfono.' }}
+        </p>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() }}</p>
+        }
+
+        <div class="actions">
+          <button type="submit" class="save-btn" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="cancel-btn" (click)="newCustomer()">Cancelar</button>
+          @if (editingId(); as id) {
+            <button type="button" class="deactivate-btn" (click)="deactivate(id)">Desactivar</button>
+          }
+        </div>
+      </form>
+
+      @if (editingId() && !loadingBalance() && balance(); as b) {
+        <div class="balance-card">
+          <h3>Saldo de cliente frecuente</h3>
+          <div class="b-line">
+            <span>Ganado en sus compras</span>
+            <span>${{ b.accrued_total.toFixed(2) }}</span>
+          </div>
+          <div class="b-line">
+            <span>Ya usado</span>
+            <span>-${{ b.redeemed_total.toFixed(2) }}</span>
+          </div>
+          <div class="b-line available">
+            <span>Disponible ahora</span>
+            <span>${{ b.available.toFixed(2) }}</span>
+          </div>
+          <p class="b-note">
+            @if (b.earn_percent > 0) {
+              Con su membresía gana el {{ b.earn_percent }}% de cada compra, al instante (la mitad de su descuento).
+            } @else {
+              Sin membresía vigente no gana saldo: con una, gana la mitad de su descuento en cada compra.
+            }
+          </p>
+        </div>
+      }
+    </section>
+  </div>
+</div>

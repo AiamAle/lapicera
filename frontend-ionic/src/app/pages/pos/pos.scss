@@ -1,0 +1,140 @@
+.empty-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.thumb-empty {
+  --border-radius: 8px;
+  background: var(--ion-color-light);
+  border: 1px dashed var(--ion-color-medium);
+}
+
+.l-qty {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  span {
+    min-width: 20px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  // A pedido: se puede escribir la cantidad a mano (ej. 100 piezas sin
+  // clicar el "+" cien veces), no solo usar los botones +/-.
+  .qty-input {
+    width: 44px;
+    text-align: center;
+    border: 1px solid var(--ion-color-medium, #92949c);
+    border-radius: 4px;
+    padding: 2px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    -moz-appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+}
+
+// El cliente frecuente: sin margen extra, el campo ya trae el suyo.
+.customer-box ion-item:last-child {
+  margin-bottom: 0;
+}
+
+.loyalty-toggle {
+  --padding-start: 0;
+  font-size: 0.85rem;
+}
+
+// A pedido: descuento de 0-100% por producto (reemplaza el 5%/12% fijo por
+// mayoreo) — barra deslizable debajo de cada línea del carrito.
+.l-discount {
+  padding: 0 16px 10px;
+  border-bottom: 1px solid var(--app-line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  .l-discount-label {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium-shade, #64748b);
+  }
+
+  ion-range {
+    padding: 0;
+    --bar-height: 3px;
+  }
+}
+
+.customer-results {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.totals {
+  ion-segment {
+    margin-top: 12px;
+  }
+
+  .t-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    padding: 3px 0;
+    color: var(--ion-color-medium-shade, #475569);
+  }
+
+  .discount {
+    color: var(--ion-color-success);
+  }
+
+  .total {
+    color: var(--ion-color-dark);
+    font-size: 1.1rem;
+    padding-top: 6px;
+  }
+}
+
+.received-item {
+  margin-top: 12px;
+}
+
+.change {
+  font-weight: 600;
+  color: var(--ion-color-success);
+  margin-bottom: 10px;
+
+  &.negative {
+    color: var(--ion-color-danger);
+  }
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-size: 0.85rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  padding-top: 8px;
+
+  .checkout-btn {
+    flex: 1;
+  }
+}
+
+.ticket-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}

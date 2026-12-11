@@ -1,0 +1,134 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="primary">
+    @if (session.business(); as b) {
+      <div class="toolbar-brand">
+        @if (b.logo_url) {
+          <img class="biz-logo" [src]="apiUrl + b.logo_url" alt="" />
+        } @else {
+          <div class="biz-logo biz-initial">{{ b.name.charAt(0) }}</div>
+        }
+        <span>{{ b.name }}</span>
+      </div>
+    }
+    <ion-buttons slot="end">
+      <ion-button (click)="session.logout()" aria-label="Cerrar sesión">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="content-max">
+    <h1 class="greeting">Hola, {{ firstName() }}</h1>
+    <p class="hint">Cliente {{ session.profile()?.customer_number }}</p>
+
+    @if (!install.installed() && (install.canInstall() || install.isIos)) {
+      <div class="card install">
+        <ion-icon name="download-outline"></ion-icon>
+        <div>
+          <strong>Instala la APP de {{ session.business()?.name }}</strong>
+          @if (install.canInstall()) {
+            <p>Ábrela desde tu pantalla de inicio, como cualquier aplicación.</p>
+            <ion-button size="small" (click)="install.install()">Instalar</ion-button>
+          } @else {
+            <p>En tu iPhone toca Compartir y luego «Agregar a inicio». Así también te pueden llegar los avisos de tus citas.</p>
+          }
+        </div>
+      </div>
+    }
+
+    @if (session.profile()?.push_key; as key) {
+      @switch (push.state()) {
+        @case ('off') {
+          <div class="card install">
+            <ion-icon name="notifications-outline"></ion-icon>
+            <div>
+              <strong>Activa las notificaciones</strong>
+              <p>Te avisamos cuando confirmen tu cita, un día antes de ella, cuando ganes saldo, antes de que venza tu membresía y cuando haya promociones.</p>
+              <ion-button size="small" [disabled]="enablingPush()" (click)="enablePush(key)">
+                {{ enablingPush() ? 'Activando…' : 'Activar notificaciones' }}
+              </ion-button>
+              @if (pushError()) {
+                <ion-text color="danger"><p class="message">{{ pushError() }}</p></ion-text>
+              }
+            </div>
+          </div>
+        }
+        @case ('blocked') {
+          <p class="hint">Bloqueaste las notificaciones. Si quieres los avisos de tus citas, permítelas en los ajustes de tu navegador para esta página.</p>
+        }
+        @case ('on') {
+          <p class="hint push-on"><ion-icon name="checkmark-circle-outline"></ion-icon>Te llegan los avisos de tus citas, tu saldo, tu membresía y las promociones en este celular.</p>
+        }
+      }
+    }
+
+    @if (promotions().length > 0) {
+      <h2 class="section-title">Promociones</h2>
+      @for (p of promotions(); track p.id) {
+        <div class="card promo">
+          <ion-icon name="megaphone-outline"></ion-icon>
+          <div>
+            <strong>{{ p.title }}</strong>
+            <p>{{ p.body }}</p>
+            <span class="promo-date">{{ p.created_at | date: "d 'de' MMMM" }}</span>
+          </div>
+        </div>
+      }
+    }
+
+    <h2 class="section-title">Tus próximas citas</h2>
+    @if (error()) {
+      <ion-text color="danger">
+        <p class="message">No se pudieron cargar tus citas. Desliza hacia abajo para reintentar.</p>
+      </ion-text>
+    }
+    @for (a of appointments(); track a.id) {
+      <div class="card appointment" [class.cancelled]="a.status === 'cancelada'">
+        <div class="when">
+          <span class="day">{{ a.starts_at | date: 'EEE d MMM' }}</span>
+          <span class="time">{{ a.starts_at | date: 'HH:mm' }}</span>
+        </div>
+        <div class="what">
+          <strong>{{ a.service?.name }}</strong>
+          <span>{{ a.staff ? 'Te atiende ' + a.staff.name : 'La papelería asigna quién te atiende' }}</span>
+          <ion-badge [color]="statusColor[a.status]">{{ statusLabel[a.status] }}</ion-badge>
+        </div>
+      </div>
+    } @empty {
+      @if (loaded() && !error()) {
+        <div class="card empty">
+          <p>No tienes citas próximas.</p>
+          <ion-button routerLink="/agendar">Agendar una cita</ion-button>
+        </div>
+      }
+    }
+
+    @if (session.business(); as b) {
+      <h2 class="section-title">Tu papelería</h2>
+      <div class="card info">
+        <p>
+          <ion-icon name="time-outline"></ion-icon>
+          @if (todayHours(); as h) {
+            {{ h.closed ? 'Hoy está cerrada' : 'Hoy abre de ' + h.open + ' a ' + h.close }}
+          } @else {
+            Todavía no publica su horario
+          }
+        </p>
+        @if (b.address) {
+          <p><ion-icon name="location-outline"></ion-icon>{{ b.address }}</p>
+        }
+        @if (b.phone) {
+          <p>
+            <ion-icon name="call-outline"></ion-icon><a [href]="'tel:' + b.phone">{{ b.phone }}</a>
+          </p>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

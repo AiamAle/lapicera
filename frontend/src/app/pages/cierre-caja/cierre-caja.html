@@ -1,0 +1,179 @@
+<div class="cierre-caja">
+  <h1>Cierre de Caja</h1>
+  <p class="subtitle">Corte del turno: fondo inicial, ventas por método de pago, gastos y conteo físico</p>
+
+  <section class="form-card">
+    <label class="field">
+      Fecha
+      <input type="date" [max]="today" [ngModel]="date()" (ngModelChange)="onDateChange($event)" />
+    </label>
+
+    <div class="summary-grid">
+      <div>
+        <span class="s-label">Fondo inicial</span>
+        <span class="s-value">
+          {{ summary()?.opening_amount != null ? '$' + summary()!.opening_amount!.toFixed(2) : '—' }}
+        </span>
+        @if ((summary()?.opening_amount == null || auth.isAdmin()) && !editingOpening()) {
+          <button type="button" class="edit-opening-link" (click)="startEditOpening()">
+            {{ summary()?.opening_amount == null ? 'Registrar' : 'Editar' }}
+          </button>
+        }
+      </div>
+      <div>
+        <span class="s-label">Efectivo</span>
+        <span class="s-value">${{ (summary()?.cash_sales ?? 0).toFixed(2) }}</span>
+      </div>
+      <div>
+        <span class="s-label">Tarjeta</span>
+        <span class="s-value">${{ (summary()?.card_sales ?? 0).toFixed(2) }}</span>
+      </div>
+      <div>
+        <span class="s-label">Transferencia</span>
+        <span class="s-value">${{ (summary()?.transfer_sales ?? 0).toFixed(2) }}</span>
+      </div>
+    </div>
+
+    @if (editingOpening()) {
+      <div class="edit-opening-box">
+        <label>
+          {{ summary()?.opening_amount == null ? 'Fondo con el que se abrió la caja hoy' : 'Corregir fondo inicial de este día' }}
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [ngModel]="openingEditValue()"
+            (ngModelChange)="openingEditValue.set($event)"
+          />
+        </label>
+        <button type="button" [disabled]="savingOpeningEdit()" (click)="saveOpeningEdit()">
+          {{ savingOpeningEdit() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button type="button" class="cancel-link" (click)="cancelEditOpening()">Cancelar</button>
+      </div>
+    }
+
+    @if (summary()?.closing; as c) {
+      <p class="closed-banner">
+        ✓ Este día ya se cerró — {{ c.creator?.name ?? '—' }} · {{ c.created_at | date: 'HH:mm' }} · Diferencia:
+        {{ +c.difference >= 0 ? '+' : '' }}${{ c.difference }}
+      </p>
+    }
+
+    @if (summary() && summary()?.opening_amount == null) {
+      <p class="error">
+        Este día no tiene fondo inicial registrado — hace falta indicarlo al iniciar sesión (te lo pide
+        automáticamente) antes de poder cerrar la caja. También puedes registrarlo aquí mismo con "Registrar",
+        arriba.
+      </p>
+    }
+
+    @if (!summary()?.closing) {
+      <div class="expenses">
+        <h3>Gastos / retiros de efectivo</h3>
+        @if (expenses().length > 0) {
+          <ul class="expense-list">
+            @for (e of expenses(); track $index) {
+              <li>
+                <span class="e-desc">{{ e.description }}</span>
+                <span class="e-amount">${{ e.amount.toFixed(2) }}</span>
+                <button class="e-remove" (click)="removeExpense($index)">✕</button>
+              </li>
+            }
+          </ul>
+        }
+        <div class="expense-add">
+          <input
+            type="text"
+            placeholder="Descripción (ej. compra de bolsas)"
+            [ngModel]="newExpenseDesc()"
+            (ngModelChange)="newExpenseDesc.set($event)"
+          />
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Monto"
+            [ngModel]="newExpenseAmount()"
+            (ngModelChange)="newExpenseAmount.set($event)"
+          />
+          <button type="button" (click)="addExpense()">+ Agregar</button>
+        </div>
+      </div>
+
+      <label class="field">
+        Conteo físico final (efectivo contado en caja)
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          [ngModel]="finalCount()"
+          (ngModelChange)="finalCount.set($event)"
+        />
+      </label>
+
+      <div class="totals-preview">
+        <div>
+          <span>Efectivo esperado en caja</span>
+          <span>${{ expectedCash().toFixed(2) }}</span>
+        </div>
+        <div [class.positive]="difference() >= 0" [class.negative]="difference() < 0">
+          <span>Diferencia</span>
+          <span>{{ difference() >= 0 ? '+' : '' }}${{ difference().toFixed(2) }}</span>
+        </div>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button
+        class="save-btn"
+        [disabled]="saving() || summary()?.opening_amount == null || !!summary()?.closing"
+        (click)="save()"
+      >
+        {{ summary()?.closing ? 'Caja ya cerrada' : saving() ? 'Guardando…' : 'Cerrar caja' }}
+      </button>
+      @if (saved()) {
+        <span class="saved-hint">✓ Corte guardado</span>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+  </section>
+
+  <section class="list-section">
+    <h2>{{ auth.isAdmin() ? 'Cortes registrados' : 'Mis cortes' }}</h2>
+
+    @if (!loadingList()) {
+      @if (list().length === 0) {
+        <p class="empty-hint">Sin cortes registrados todavía.</p>
+      } @else {
+        <ul class="closing-list">
+          @for (c of list(); track c.id) {
+            <li>
+              <div class="c-top">
+                <span class="c-date">{{ c.date }}</span>
+                <span class="c-meta">{{ c.creator?.name ?? '—' }} · {{ c.created_at | date: 'HH:mm' }}</span>
+                <span class="c-diff" [class.positive]="+c.difference >= 0" [class.negative]="+c.difference < 0">
+                  {{ +c.difference >= 0 ? '+' : '' }}${{ c.difference }}
+                </span>
+              </div>
+              <div class="c-detail">
+                Fondo: ${{ c.opening_amount }} · Efectivo: ${{ c.cash_sales }} · Tarjeta: ${{ c.card_sales }} ·
+                Transferencia: ${{ c.transfer_sales }} · Gastos: ${{ c.expenses_total }} · Conteo: ${{ c.final_count }}
+              </div>
+              @if (c.expenses.length > 0) {
+                <div class="c-expenses">
+                  @for (e of c.expenses; track $index) {
+                    <span class="expense-chip">{{ e.description }}: ${{ e.amount }}</span>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </section>
+</div>

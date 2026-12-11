@@ -1,0 +1,13 @@
+<div class="suscripcion">
+  <div class="card">
+    <div class="icon">⏳</div>
+    <h1>Tu suscripción venció</h1>
+    <p class="business">{{ auth.user()?.business?.name }}</p>
+    <p class="message">{{ message() }}</p>
+    <p class="hint">Tus datos no se borran: en cuanto el administrador la renueve, todo sigue como lo dejaste.</p>
+    <div class="actions">
+      <button type="button" class="primary" (click)="retry()">Ya renové, volver a entrar</button>
+      <button type="button" class="secondary" (click)="auth.logout()">Cerrar sesión</button>
+    </div>
+  </div>
+</div>

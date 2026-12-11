@@ -1,0 +1,339 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Proveedores</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="activeTab()" (ionChange)="setTab($any($event.detail.value))">
+      <ion-segment-button value="proveedores">
+        <ion-label>Proveedores</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="compra">
+        <ion-label>Comprar</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="reporte">
+        <ion-label>Reporte</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Proveedores, compras registradas y reporte de IVA por proveedor</p>
+
+  @switch (activeTab()) {
+    @case ('proveedores') {
+      @if (suppliers().length === 0) {
+        <p class="empty-hint">Sin proveedores todavía.</p>
+      } @else {
+        <ion-list>
+          @for (s of suppliers(); track s.id) {
+            <ion-item button [class.selected]="editingSupplierId() === s.id" (click)="selectSupplier(s)">
+              <ion-label>
+                <h3>{{ s.name }}</h3>
+                <p>{{ s.contact_name }} @if (s.phone) { · {{ s.phone }} }</p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      <h2 class="section-title">{{ editingSupplierId() ? 'Editar proveedor' : 'Registrar proveedor' }}</h2>
+
+      <form [formGroup]="supplierForm" (ngSubmit)="saveSupplier()">
+        <ion-item>
+          <ion-input label="Nombre / razón social" labelPlacement="floating" formControlName="name"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Persona de contacto" labelPlacement="floating" formControlName="contact_name"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Teléfono" labelPlacement="floating" formControlName="phone"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input label="Correo" labelPlacement="floating" type="email" formControlName="email"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Clave SAT"
+            labelPlacement="floating"
+            placeholder="Para facturar los artículos"
+            formControlName="clave_sat"
+          ></ion-input>
+        </ion-item>
+
+        @if (supplierError()) {
+          <ion-text color="danger">
+            <p class="error">{{ supplierError() }}</p>
+          </ion-text>
+        }
+
+        <div class="actions">
+          <ion-button type="submit" [disabled]="savingSupplier()">
+            {{ savingSupplier() ? 'Guardando…' : 'Guardar' }}
+          </ion-button>
+          <ion-button type="button" fill="outline" (click)="newSupplier()">Cancelar</ion-button>
+          @if (editingSupplierId(); as id) {
+            <ion-button type="button" fill="outline" color="danger" (click)="deleteSupplier(id)">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              Eliminar
+            </ion-button>
+          }
+        </div>
+      </form>
+    }
+
+    @case ('compra') {
+      <ion-item>
+        <ion-select
+          label="Proveedor"
+          labelPlacement="floating"
+          placeholder="Selecciona un proveedor"
+          [ngModel]="purchaseSupplierId()"
+          (ngModelChange)="purchaseSupplierId.set($event)"
+        >
+          @for (s of suppliers(); track s.id) {
+            <ion-select-option [value]="s.id">{{ s.name }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          type="date"
+          label="Fecha"
+          labelPlacement="floating"
+          [ngModel]="purchaseDate()"
+          (ngModelChange)="purchaseDate.set($event)"
+        ></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          label="Notas (opcional)"
+          labelPlacement="floating"
+          [ngModel]="purchaseNotes()"
+          (ngModelChange)="purchaseNotes.set($event)"
+        ></ion-input>
+      </ion-item>
+
+      <h3 class="section-title">Productos comprados</h3>
+
+      <div class="add-line-row">
+        <ion-select
+          fill="outline"
+          placeholder="Selecciona un producto"
+          [ngModel]="productToAdd()"
+          (ngModelChange)="productToAdd.set($event)"
+        >
+          @for (p of allProducts(); track p.id) {
+            <ion-select-option [value]="p.id">{{ p.name }} ({{ +p.tax_rate > 0 ? '16%' : '0%' }})</ion-select-option>
+          }
+        </ion-select>
+        <ion-input
+          fill="outline"
+          type="number"
+          min="1"
+          label="Cantidad"
+          labelPlacement="floating"
+          placeholder="Cant."
+          [ngModel]="quantityToAdd()"
+          (ngModelChange)="quantityToAdd.set($event)"
+        ></ion-input>
+        <ion-input
+          fill="outline"
+          type="number"
+          min="0"
+          step="0.01"
+          label="Costo unitario"
+          labelPlacement="floating"
+          placeholder="Costo unit."
+          [ngModel]="unitCostToAdd()"
+          (ngModelChange)="unitCostToAdd.set($event)"
+        ></ion-input>
+      </div>
+
+      <p class="cfdi-hint">Datos de la factura del proveedor (opcional, como en su comprobante):</p>
+      <div class="add-line-row-cfdi">
+        <ion-input
+          fill="outline"
+          label="Clave SAT"
+          labelPlacement="floating"
+          placeholder="Ej. 48102100"
+          [ngModel]="claveSatToAdd()"
+          (ngModelChange)="claveSatToAdd.set($event)"
+        ></ion-input>
+        <ion-input
+          fill="outline"
+          label="No. identificación"
+          labelPlacement="floating"
+          [ngModel]="identificacionToAdd()"
+          (ngModelChange)="identificacionToAdd.set($event)"
+        ></ion-input>
+        <ion-input
+          fill="outline"
+          label="Clave de unidad"
+          labelPlacement="floating"
+          placeholder="Ej. H87"
+          [ngModel]="claveUnidadToAdd()"
+          (ngModelChange)="claveUnidadToAdd.set($event)"
+        ></ion-input>
+        <ion-input
+          fill="outline"
+          label="Unidad"
+          labelPlacement="floating"
+          placeholder="Ej. Pieza"
+          [ngModel]="unidadToAdd()"
+          (ngModelChange)="unidadToAdd.set($event)"
+        ></ion-input>
+        <ion-input
+          fill="outline"
+          type="number"
+          min="0"
+          step="0.01"
+          label="Descuento"
+          labelPlacement="floating"
+          [ngModel]="discountToAdd()"
+          (ngModelChange)="discountToAdd.set($event)"
+        ></ion-input>
+        <ion-item lines="none">
+          <ion-checkbox
+            [checked]="isTaxObjectToAdd()"
+            (ionChange)="isTaxObjectToAdd.set($event.detail.checked)"
+          >
+            Objeto de impuesto
+          </ion-checkbox>
+        </ion-item>
+      </div>
+
+      <ion-button expand="block" (click)="addPurchaseLine()">Agregar</ion-button>
+
+      @if (purchaseLines().length > 0) {
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Clave SAT</th>
+                <th>Tasa</th>
+                <th>Cant.</th>
+                <th>Costo unit.</th>
+                <th>Descuento</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (l of purchaseLines(); track l.productId) {
+                <tr>
+                  <td>{{ l.name }}</td>
+                  <td>{{ l.claveSat || '—' }}</td>
+                  <td>{{ l.taxRate > 0 ? '16%' : '0%' }}</td>
+                  <td class="num">{{ l.quantity }}</td>
+                  <td class="num">${{ l.unitCost.toFixed(2) }}</td>
+                  <td class="num">${{ l.discount.toFixed(2) }}</td>
+                  <td class="num">${{ (l.quantity * l.unitCost - l.discount).toFixed(2) }}</td>
+                  <td>
+                    <ion-button fill="clear" size="small" color="medium" (click)="removePurchaseLine(l.productId)">
+                      <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
+                    </ion-button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="purchase-totals">
+          <div class="t-line"><span>Subtotal tasa 16%</span><span>${{ purchaseSubtotal16().toFixed(2) }}</span></div>
+          <div class="t-line"><span>Subtotal tasa 0%</span><span>${{ purchaseSubtotal0().toFixed(2) }}</span></div>
+          <div class="t-line total"><strong>Total</strong><strong>${{ purchaseTotal().toFixed(2) }}</strong></div>
+        </div>
+      }
+
+      @if (purchaseError()) {
+        <ion-text color="danger">
+          <p class="error">{{ purchaseError() }}</p>
+        </ion-text>
+      }
+      @if (purchaseSuccessMsg()) {
+        <ion-text color="success">
+          <p class="success">{{ purchaseSuccessMsg() }}</p>
+        </ion-text>
+      }
+
+      <ion-button
+        expand="block"
+        class="ion-margin-top"
+        [disabled]="savingPurchase() || purchaseLines().length === 0"
+        (click)="savePurchase()"
+      >
+        {{ savingPurchase() ? 'Guardando…' : 'Registrar compra (sube el stock)' }}
+      </ion-button>
+    }
+
+    @case ('reporte') {
+      <div class="report-filters">
+        <ion-input
+          fill="outline"
+          type="number"
+          label="Año"
+          labelPlacement="floating"
+          [ngModel]="reportYear()"
+          (ngModelChange)="reportYear.set($event)"
+        ></ion-input>
+        <ion-select
+          fill="outline"
+          label="Mes"
+          labelPlacement="floating"
+          [ngModel]="reportMonth()"
+          (ngModelChange)="reportMonth.set($event)"
+        >
+          <ion-select-option [value]="null">Todo el año</ion-select-option>
+          @for (m of months; track m; let i = $index) {
+            <ion-select-option [value]="i + 1">{{ m }}</ion-select-option>
+          }
+        </ion-select>
+        <ion-button expand="block" (click)="runReport()">Ver reporte</ion-button>
+        <ion-button expand="block" fill="outline" (click)="exportReport()">Exportar a Excel</ion-button>
+      </div>
+
+      @if (!loadingReport()) {
+        @if (reportRows().length === 0) {
+          <p class="empty-hint">No hay compras registradas en ese periodo.</p>
+        } @else {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Proveedor</th>
+                  <th>Tasa 16%</th>
+                  <th>Tasa 0%</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of reportRows(); track r.supplier_id) {
+                  <tr>
+                    <td>{{ r.supplier_name }}</td>
+                    <td class="num">${{ (+r.subtotal_16).toFixed(2) }}</td>
+                    <td class="num">${{ (+r.subtotal_0).toFixed(2) }}</td>
+                    <td class="num">${{ (+r.total).toFixed(2) }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>Total general</td>
+                  <td></td>
+                  <td></td>
+                  <td class="num">${{ reportGrandTotal().toFixed(2) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        }
+      }
+    }
+  }
+</ion-content>

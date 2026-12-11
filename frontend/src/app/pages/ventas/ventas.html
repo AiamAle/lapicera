@@ -1,0 +1,95 @@
+@if (selected(); as sale) {
+  <div class="detail-screen">
+    <button class="back-btn no-print" (click)="closeDetail()">← Volver al historial</button>
+
+    <app-ticket [sale]="sale" />
+
+    @if (sale.status === 'cancelada') {
+      <p class="cancelled-note no-print">
+        Esta venta fue cancelada{{ sale.cancel_reason ? ': ' + sale.cancel_reason : '' }}.
+      </p>
+    } @else {
+      <div class="cancel-box no-print">
+        @if (!cancelling()) {
+          <button class="cancel-btn" (click)="startCancel()">Cancelar esta venta</button>
+        } @else {
+          <label>
+            Motivo de la cancelación
+            <input type="text" [ngModel]="cancelReason()" (ngModelChange)="cancelReason.set($event)" />
+          </label>
+          <div class="cancel-actions">
+            <button class="confirm" (click)="confirmCancel(sale)">Confirmar cancelación</button>
+            <button class="dismiss" (click)="cancelling.set(false)">No cancelar</button>
+          </div>
+        }
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() }}</p>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div class="ventas">
+    <h1>Historial de Ventas</h1>
+    <p class="subtitle">Consulta de transacciones y estados de caja</p>
+
+    <div class="search-bar">
+      <input
+        type="text"
+        placeholder="Buscar por folio…"
+        [ngModel]="folioSearch()"
+        (ngModelChange)="onFolioInput($event)"
+      />
+      <label>
+        Fecha
+        <input type="date" [ngModel]="dateSearch()" (ngModelChange)="onDateChange($event)" />
+      </label>
+      @if (hasActiveSearch()) {
+        <button type="button" (click)="clearSearch()">Limpiar</button>
+      }
+    </div>
+
+    @if (auth.isAdmin()) {
+      <div class="export-bar">
+        <span>Exportar a Excel:</span>
+        <button (click)="exportPeriod('today')">Hoy</button>
+        <button (click)="exportPeriod('week')">Esta semana</button>
+        <button (click)="exportPeriod('month')">Este mes</button>
+      </div>
+    }
+
+    @if (!loading()) {
+      @if (sales().length === 0 && hasActiveSearch()) {
+        <p class="empty-hint">Sin resultados para esta búsqueda.</p>
+      }
+      <table>
+        <thead>
+          <tr>
+            <th>Folio</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Total</th>
+            <th>Método de pago</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of sales(); track s.id) {
+            <tr (click)="view(s)" [class.cancelada]="s.status === 'cancelada'">
+              <td class="folio">{{ s.folio }}</td>
+              <td>{{ s.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ s.customer?.name ?? '—' }}</td>
+              <td class="num">${{ s.total }}</td>
+              <td>{{ s.payment_method }}</td>
+              <td>
+                <span class="badge" [class.cancelada]="s.status === 'cancelada'">
+                  {{ statusLabel(s.status) }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}

@@ -1,0 +1,85 @@
+<ion-content [fullscreen]="true" class="login-page">
+  <!-- Mismo diseño que la entrada de la APP del cliente: portada de color y la tarjeta encima. -->
+  <div class="hero">
+    <img class="hero-logo" src="icons/icon-192x192.png" alt="" />
+    <h1>Lapicera</h1>
+    <p>{{ registering() ? 'Registra tu negocio' : 'Punto de venta · Inicia sesión' }}</p>
+  </div>
+  <div class="login-wrap">
+    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()">
+
+      @if (registering()) {
+        <ion-item>
+          <ion-input
+            label="Nombre del negocio"
+            labelPlacement="floating"
+            type="text"
+            formControlName="businessName"
+            autocomplete="organization"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="Tu nombre"
+            labelPlacement="floating"
+            type="text"
+            formControlName="name"
+            autocomplete="name"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="ID de suscripción"
+            labelPlacement="floating"
+            type="text"
+            formControlName="subscriptionCode"
+            placeholder="LAP-XXXX-XXXX"
+            autocapitalize="characters"
+            autocomplete="off"
+          ></ion-input>
+        </ion-item>
+        <p class="hint">Te lo da el administrador de Lapicera cuando pagas tu mensualidad.</p>
+      }
+
+      <ion-item>
+        <ion-input
+          label="Usuario"
+          labelPlacement="floating"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-input
+          label="Contraseña"
+          labelPlacement="floating"
+          type="password"
+          formControlName="password"
+          [autocomplete]="registering() ? 'new-password' : 'current-password'"
+        ></ion-input>
+      </ion-item>
+
+      @if (errorMessage()) {
+        <ion-text color="danger">
+          <p class="error">{{ errorMessage() }}</p>
+        </ion-text>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="loading()" class="ion-margin-top">
+        @if (registering()) {
+          {{ loading() ? 'Registrando…' : 'Crear mi negocio' }}
+        } @else {
+          {{ loading() ? 'Entrando…' : 'Entrar' }}
+        }
+      </ion-button>
+
+      <ion-button expand="block" fill="clear" size="small" type="button" (click)="toggleMode()">
+        {{ registering() ? '¿Ya tienes cuenta? Inicia sesión' : '¿Negocio nuevo? Regístralo aquí' }}
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

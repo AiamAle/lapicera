@@ -1,0 +1,9 @@
+# Configuración mínima de OpenSSL para que PHP pueda generar llaves EC (ver
+# app/Support/WebPush.php). En Windows, sin esto openssl_pkey_new() falla
+# porque PHP no encuentra el openssl.cnf del sistema.
+[ req ]
+# PHP revisa este largo aunque la llave sea EC (no se usa para P-256).
+default_bits = 2048
+distinguished_name = req_distinguished_name
+
+[ req_distinguished_name ]

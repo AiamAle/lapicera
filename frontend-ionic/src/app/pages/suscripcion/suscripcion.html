@@ -1,0 +1,15 @@
+<ion-content class="ion-padding">
+  <div class="wrap">
+    <div class="card">
+      <div class="icon">⏳</div>
+      <h1>Tu suscripción venció</h1>
+      <p class="business">{{ auth.user()?.business?.name }}</p>
+      <ion-text color="danger">
+        <p class="message">{{ message() }}</p>
+      </ion-text>
+      <p class="hint">Tus datos no se borran: en cuanto el administrador la renueve, todo sigue como lo dejaste.</p>
+      <ion-button expand="block" (click)="retry()">Ya renové, volver a entrar</ion-button>
+      <ion-button expand="block" fill="outline" color="medium" (click)="auth.logout()">Cerrar sesión</ion-button>
+    </div>
+  </div>
+</ion-content>

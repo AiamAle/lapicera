@@ -1,0 +1,101 @@
+<ion-content>
+  @if (notFound()) {
+    <div class="content-max ion-padding gone">
+      <h2>Este negocio no está disponible</h2>
+      <p class="hint">Revisa la liga que te pasaron o busca tu papelería en el catálogo.</p>
+      <ion-button routerLink="/catalogo">Buscar mi papelería</ion-button>
+    </div>
+  } @else if (business(); as b) {
+    <header class="hero">
+      @if (b.logo_url) {
+        <img class="hero-logo" [src]="apiUrl + b.logo_url" alt="Logo de {{ b.name }}" />
+      } @else {
+        <div class="hero-logo biz-initial">{{ b.name.charAt(0) }}</div>
+      }
+      <h1>{{ b.name }}</h1>
+      @if (b.address) {
+        <p>{{ b.address }}</p>
+      }
+    </header>
+
+    <div class="content-max ion-padding">
+      <div class="card form-card">
+        <ion-segment [value]="mode()" (ionChange)="setMode($any($event.detail.value))">
+          <ion-segment-button value="entrar"><ion-label>Iniciar sesión</ion-label></ion-segment-button>
+          <ion-segment-button value="registro"><ion-label>Crear cuenta</ion-label></ion-segment-button>
+        </ion-segment>
+
+        @if (mode() === 'registro') {
+          <ion-item>
+            <ion-input label="Tu nombre" labelPlacement="floating" autocomplete="name" [ngModel]="name()" (ngModelChange)="name.set($event)"></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Teléfono (10 dígitos)"
+              labelPlacement="floating"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              [ngModel]="phone()"
+              (ngModelChange)="phone.set($event)"
+            ></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Correo (opcional)"
+              labelPlacement="floating"
+              type="email"
+              autocomplete="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+            ></ion-input>
+          </ion-item>
+        } @else {
+          <ion-item>
+            <ion-input
+              label="Teléfono o correo"
+              labelPlacement="floating"
+              autocomplete="username"
+              [ngModel]="login()"
+              (ngModelChange)="login.set($event)"
+            ></ion-input>
+          </ion-item>
+        }
+
+        <ion-item>
+          <ion-input
+            label="Contraseña"
+            labelPlacement="floating"
+            type="password"
+            [autocomplete]="mode() === 'registro' ? 'new-password' : 'current-password'"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            (keyup.enter)="submit()"
+          ></ion-input>
+        </ion-item>
+
+        @if (error()) {
+          <ion-text color="danger">
+            <p class="message">{{ error() }}</p>
+          </ion-text>
+        }
+
+        <ion-button expand="block" class="ion-margin-top" [disabled]="saving()" (click)="submit()">
+          @if (mode() === 'registro') {
+            {{ saving() ? 'Creando tu cuenta…' : 'Crear mi cuenta' }}
+          } @else {
+            {{ saving() ? 'Entrando…' : 'Entrar' }}
+          }
+        </ion-button>
+
+        @if (mode() === 'entrar') {
+          <p class="hint small">¿Ya compras en {{ b.name }}? Pide en el mostrador que activen tu acceso con tu teléfono.</p>
+        }
+      </div>
+
+      <ion-button fill="clear" expand="block" size="small" routerLink="/catalogo">¿No es tu papelería? Buscar otra</ion-button>
+    </div>
+  } @else {
+    <div class="loading"><ion-spinner name="dots"></ion-spinner></div>
+  }
+</ion-content>

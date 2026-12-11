@@ -1,0 +1,75 @@
+<div class="alertas">
+  <h1>Alertas de inventario</h1>
+  <p class="subtitle">Productos que requieren atención</p>
+
+  <div class="kpis">
+    <div class="kpi danger">
+      <div class="kpi-label">Agotados</div>
+      <div class="kpi-value">{{ outOfStockCount }} producto(s)</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-label">Stock bajo</div>
+      <div class="kpi-value">{{ lowStockCount }} producto(s)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total alertas</div>
+      <div class="kpi-value">{{ alerts().length }} activas</div>
+    </div>
+  </div>
+
+  @if (!loading()) {
+    @if (alerts().length === 0) {
+      <p class="empty-hint">Sin alertas activas — todo el inventario está en niveles saludables.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Existencias</th>
+            <th>Mínimo</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of alerts(); track a.id) {
+            <tr>
+              <td>
+                @if (a.image_url) {
+                  <img class="thumb" [src]="photoUrl(a)" alt="" loading="lazy" />
+                } @else {
+                  <div class="thumb thumb-empty"></div>
+                }
+              </td>
+              <td>{{ a.barcode }}</td>
+              <td class="name">{{ a.name }}</td>
+              <td>{{ a.category }}</td>
+              <td class="num">{{ a.stock }}</td>
+              <td class="num">{{ a.min_stock }}</td>
+              <td><span class="badge" [class]="a.status">{{ statusLabel(a.status) }}</span></td>
+              <td>
+                @if (restockingId() === a.id) {
+                  <div class="restock-form">
+                    <input
+                      type="number"
+                      min="1"
+                      [ngModel]="restockQty()"
+                      (ngModelChange)="restockQty.set($event)"
+                    />
+                    <button class="confirm" (click)="confirmRestock(a)">✓</button>
+                    <button class="cancel" (click)="cancelRestock()">×</button>
+                  </div>
+                } @else {
+                  <button class="restock-btn" (click)="startRestock(a)">Reabastecer</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>

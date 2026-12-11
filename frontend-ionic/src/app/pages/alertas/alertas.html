@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Alertas de inventario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="subtitle">Productos que requieren atención</p>
+
+  <div class="kpis">
+    <div class="kpi danger">
+      <div class="kpi-label">Agotados</div>
+      <div class="kpi-value">{{ outOfStockCount }} producto(s)</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-label">Stock bajo</div>
+      <div class="kpi-value">{{ lowStockCount }} producto(s)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total alertas</div>
+      <div class="kpi-value">{{ alerts().length }} activas</div>
+    </div>
+  </div>
+
+  @if (!loading()) {
+    @if (alerts().length === 0) {
+      <p class="empty-hint">Sin alertas activas — todo el inventario está en niveles saludables.</p>
+    } @else {
+      <ion-list>
+        @for (a of alerts(); track a.id) {
+          <ion-item lines="full">
+            @if (a.image_url) {
+              <ion-thumbnail slot="start">
+                <img [src]="photoUrl(a)" alt="" loading="lazy" />
+              </ion-thumbnail>
+            } @else {
+              <ion-thumbnail slot="start" class="thumb-empty"></ion-thumbnail>
+            }
+            <ion-label class="ion-text-wrap">
+              <h3>{{ a.name }}</h3>
+              <p>{{ a.category }} · {{ a.barcode ?? 'Sin código' }}</p>
+              <p>Existencias: {{ a.stock }} · Mínimo: {{ a.min_stock }}</p>
+            </ion-label>
+            <div slot="end" class="alert-end">
+              <ion-badge [color]="statusColor(a.status)">{{ statusLabel(a.status) }}</ion-badge>
+              @if (restockingId() === a.id) {
+                <div class="restock-inline">
+                  <ion-input
+                    class="restock-qty"
+                    type="number"
+                    min="1"
+                    [ngModel]="restockQty()"
+                    (ngModelChange)="restockQty.set($event)"
+                  ></ion-input>
+                  <ion-button fill="clear" size="small" color="success" (click)="confirmRestock(a)">✓</ion-button>
+                  <ion-button fill="clear" size="small" color="medium" (click)="cancelRestock()">✕</ion-button>
+                </div>
+              } @else {
+                <ion-button fill="outline" size="small" (click)="startRestock(a)">Reabastecer</ion-button>
+              }
+            </div>
+          </ion-item>
+        }
+      </ion-list>
+    }
+  }
+</ion-content>

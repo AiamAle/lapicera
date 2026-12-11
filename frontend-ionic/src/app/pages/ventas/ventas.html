@@ -1,0 +1,114 @@
+@if (selected(); as sale) {
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-button class="no-print" (click)="closeDetail()">
+          <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+      <ion-title>Detalle de venta</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <div class="detail-screen">
+      <app-ticket [sale]="sale" />
+
+      @if (sale.status === 'cancelada') {
+        <p class="cancelled-note no-print">
+          Esta venta fue cancelada{{ sale.cancel_reason ? ': ' + sale.cancel_reason : '' }}.
+        </p>
+      } @else {
+        <div class="cancel-box no-print">
+          @if (!cancelling()) {
+            <ion-button color="danger" fill="outline" (click)="startCancel()">Cancelar esta venta</ion-button>
+          } @else {
+            <ion-item>
+              <ion-input
+                label="Motivo de la cancelación"
+                labelPlacement="floating"
+                [ngModel]="cancelReason()"
+                (ngModelChange)="cancelReason.set($event)"
+              ></ion-input>
+            </ion-item>
+            <div class="cancel-actions">
+              <ion-button color="danger" (click)="confirmCancel(sale)">Confirmar cancelación</ion-button>
+              <ion-button fill="clear" (click)="cancelling.set(false)">No cancelar</ion-button>
+            </div>
+          }
+          @if (errorMessage()) {
+            <p class="error">{{ errorMessage() }}</p>
+          }
+        </div>
+      }
+    </div>
+  </ion-content>
+} @else {
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button></ion-menu-button>
+      </ion-buttons>
+      <ion-title>Historial de Ventas</ion-title>
+    </ion-toolbar>
+    <ion-toolbar>
+      <ion-searchbar
+        placeholder="Buscar por folio…"
+        [value]="folioSearch()"
+        [debounce]="300"
+        (ionInput)="onFolioInput($event.detail.value ?? '')"
+      ></ion-searchbar>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="ion-padding">
+    <p class="subtitle">Consulta de transacciones y estados de caja</p>
+
+    <ion-item class="date-filter">
+      <ion-input
+        type="date"
+        label="Fecha"
+        labelPlacement="floating"
+        [ngModel]="dateSearch()"
+        (ngModelChange)="onDateChange($event)"
+      ></ion-input>
+      @if (hasActiveSearch()) {
+        <ion-button slot="end" fill="clear" (click)="clearSearch()">Limpiar</ion-button>
+      }
+    </ion-item>
+
+    @if (auth.isAdmin()) {
+      <div class="export-bar">
+        <span>Exportar a Excel:</span>
+        <ion-button size="small" fill="outline" (click)="exportPeriod('today')">Hoy</ion-button>
+        <ion-button size="small" fill="outline" (click)="exportPeriod('week')">Esta semana</ion-button>
+        <ion-button size="small" fill="outline" (click)="exportPeriod('month')">Este mes</ion-button>
+      </div>
+    }
+
+    @if (!loading()) {
+      @if (sales().length === 0) {
+        <p class="empty-hint">
+          {{ hasActiveSearch() ? 'Sin resultados para esta búsqueda.' : 'Sin ventas registradas.' }}
+        </p>
+      } @else {
+        <ion-list>
+          @for (s of sales(); track s.id) {
+            <ion-item button [class.cancelada]="s.status === 'cancelada'" (click)="view(s)">
+              <ion-label>
+                <h3>{{ s.folio }}</h3>
+                <p>{{ s.created_at | date: 'dd/MM/yyyy HH:mm' }} · {{ s.customer?.name ?? '—' }}</p>
+                <p>{{ s.payment_method }}</p>
+              </ion-label>
+              <div slot="end" class="s-end">
+                <ion-note>${{ s.total }}</ion-note>
+                <ion-badge [color]="s.status === 'cancelada' ? 'danger' : 'success'">
+                  {{ statusLabel(s.status) }}
+                </ion-badge>
+              </div>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  </ion-content>
+}

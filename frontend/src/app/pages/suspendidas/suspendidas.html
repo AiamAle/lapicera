@@ -1,0 +1,83 @@
+<div class="suspendidas">
+  <div class="header-row no-print">
+    <div>
+      <h1>Ventas suspendidas</h1>
+      <p class="subtitle">
+        Carritos apartados (ej. por WhatsApp) — recupéralos cuando el cliente pase a pagar
+      </p>
+    </div>
+    @if (!loading() && heldSales().length > 0) {
+      <button type="button" class="print-btn" (click)="printReport()">Imprimir reporte</button>
+    }
+  </div>
+  <h1 class="print-title">Ventas suspendidas — {{ today | date: 'dd/MM/yyyy HH:mm' }}</h1>
+
+  <div class="export-bar no-print">
+    <span>Historial (vendidas o descartadas) — Exportar a Excel:</span>
+    <button type="button" (click)="exportHistory('today')">Hoy</button>
+    <button type="button" (click)="exportHistory('week')">Esta semana</button>
+    <button type="button" (click)="exportHistory('month')">Este mes</button>
+  </div>
+
+  @if (!loading()) {
+    @if (heldSales().length === 0) {
+      <p class="empty-hint">No hay ventas suspendidas por ahora.</p>
+    } @else {
+      <div class="held-list no-print">
+        @for (hs of heldSales(); track hs.id) {
+          <div class="held-card">
+            <div class="held-header">
+              <div>
+                <div class="ref-name">{{ hs.reference_name }}</div>
+                @if (hs.note) {
+                  <div class="ref-note">{{ hs.note }}</div>
+                }
+              </div>
+              <div class="held-total">${{ hs.total_estimate.toFixed(2) }}</div>
+            </div>
+
+            <ul class="items">
+              @for (item of hs.items; track item.product_id) {
+                <li>{{ item.quantity }}x {{ item.name }}</li>
+              }
+            </ul>
+
+            <div class="held-footer">
+              <span class="held-meta">
+                Guardó: {{ hs.created_by }}
+                @if (hs.created_at) { · {{ hs.created_at | date: 'dd/MM HH:mm' }} }
+              </span>
+              <div class="held-actions">
+                <button class="discard-btn" (click)="discard(hs.id)">Descartar</button>
+                <button class="recover-btn" (click)="recover(hs)">Recuperar y cobrar</button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- A pedido: en papel se ve como una lista compacta tipo ticket, no
+           las tarjetas grandes de pantalla (esas se ocultan arriba). -->
+      <div class="print-list">
+        @for (hs of heldSales(); track hs.id) {
+          <div class="print-row">
+            <div class="print-row-head">
+              <span>{{ hs.reference_name }}</span>
+              <span>${{ hs.total_estimate.toFixed(2) }}</span>
+            </div>
+            @if (hs.note) {
+              <div class="print-note">{{ hs.note }}</div>
+            }
+            @for (item of hs.items; track item.product_id) {
+              <div class="print-item">{{ item.quantity }}x {{ item.name }}</div>
+            }
+            <div class="print-meta">
+              {{ hs.created_by }}
+              @if (hs.created_at) { · {{ hs.created_at | date: 'dd/MM HH:mm' }} }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

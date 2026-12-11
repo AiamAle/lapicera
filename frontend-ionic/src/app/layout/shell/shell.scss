@@ -1,0 +1,133 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+}
+
+.brand-icon,
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: var(--ion-color-primary);
+}
+
+.brand-logo {
+  object-fit: cover;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+// El menú no lleva el estilo de tarjeta de las listas de las pantallas.
+ion-menu ion-content {
+  --background: #fff;
+}
+
+ion-menu ion-list {
+  margin: 0;
+  padding: 8px 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+ion-menu ion-item {
+  --border-radius: 10px;
+  --inner-border-width: 0;
+  margin: 2px 8px;
+}
+
+ion-item.selected {
+  --background: rgba(var(--ion-color-primary-rgb), 0.1);
+  --color: var(--ion-color-primary);
+  font-weight: 600;
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+// Encabezado de cada grupo (Ventas, Inventario, Personas, Notificaciones)
+// — es clicable para abrir/cerrar, como un menú desplegable, no navega a
+// ningún lado por sí mismo.
+.nav-group-header {
+  --min-height: 40px;
+  margin-top: 6px;
+  --color: var(--ion-color-medium);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  ion-icon[slot='start'] {
+    color: var(--ion-color-medium);
+    font-size: 1.1rem;
+  }
+
+  ion-icon[slot='end'] {
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+// Ítems dentro de un grupo — con sangría para que se note que van "debajo"
+// del encabezado, no sueltos en la lista principal.
+.nav-child {
+  --padding-start: 50px;
+  --min-height: 38px;
+  --color: var(--ion-color-medium-shade, #626768);
+  font-size: 0.85rem;
+}
+
+.user-box {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--ion-color-light-shade, #e2e8f0);
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+  margin-bottom: 10px;
+}
+
+.push-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+}
+
+.modal-hint {
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
+.modal-error {
+  color: var(--ion-color-danger);
+  font-size: 0.85rem;
+}

@@ -1,0 +1,130 @@
+<div class="plataforma">
+  <header class="top">
+    <div>
+      <h1>Lapicera · Administración</h1>
+      <p class="subtitle">Suscripciones de los negocios: ${{ price() | number: '1.0-2' }} al mes cada uno</p>
+    </div>
+    <div class="who">
+      <span>{{ auth.user()?.name }}</span>
+      <button type="button" class="secondary-btn" (click)="auth.logout()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <div class="stats">
+    <div class="stat"><strong>{{ activeCount() }}</strong><span>negocios al corriente</span></div>
+    <div class="stat" [class.bad]="expiredCount() > 0"><strong>{{ expiredCount() }}</strong><span>vencidos</span></div>
+    <div class="stat"><strong>${{ overview()?.income_this_month ?? 0 | number: '1.2-2' }}</strong><span>cobrado este mes</span></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Nuevo ID de suscripción</h2>
+      <p class="hint">Cuando un tendero te pague, genera su ID y dáselo: lo escribe en «¿Negocio nuevo? Regístralo aquí».</p>
+      <div class="row">
+        <label class="narrow">
+          Meses pagados
+          <input type="number" min="1" max="12" [ngModel]="months()" (ngModelChange)="months.set($event)" />
+        </label>
+        <label>
+          ¿Quién pagó? (nota)
+          <input type="text" maxlength="255" placeholder="Ej. Papelería El Lápiz, efectivo" [ngModel]="note()" (ngModelChange)="note.set($event)" />
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="save-btn" [disabled]="issuing()" (click)="issue()">
+          {{ issuing() ? 'Generando…' : 'Generar ID · $' + ((months() || 0) * price() | number: '1.0-2') }}
+        </button>
+      </div>
+      @if (issued(); as code) {
+        <div class="issued">
+          <span>ID para {{ code.note || 'el negocio nuevo' }} ({{ code.months }} {{ code.months === 1 ? 'mes' : 'meses' }})</span>
+          <strong class="code">{{ code.code }}</strong>
+          <button type="button" class="secondary-btn" (click)="copy(code.code)">{{ copied() ? '✓ Copiado' : 'Copiar' }}</button>
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Negocios</h2>
+      @if ((overview()?.businesses ?? []).length === 0) {
+        <p class="hint">Todavía no hay negocios.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Negocio</th>
+              <th>Dueño</th>
+              <th>Pagado hasta</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of overview()!.businesses; track b.id) {
+              <tr>
+                <td class="name">{{ b.name }}</td>
+                <td>
+                  {{ b.owner?.name ?? '—' }}
+                  @if (b.owner) {
+                    <span class="muted">{{ b.owner.username }}</span>
+                  }
+                </td>
+                <td>{{ b.paid_until ? (b.paid_until | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td><span class="badge" [class]="status(b).tone">{{ status(b).label }}</span></td>
+                <td><button type="button" class="link-btn" (click)="renew(b)">Renovar 1 mes</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>IDs y cobros</h2>
+    @if ((overview()?.codes ?? []).length === 0) {
+      <p class="hint">Aquí aparece cada ID que generes y cada renovación.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nota</th>
+            <th>Meses</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of overview()!.codes; track c.id) {
+            <tr>
+              <td class="code-cell">{{ c.code }}</td>
+              <td>{{ c.note ?? '—' }}</td>
+              <td>{{ c.months }}</td>
+              <td>${{ c.amount | number: '1.2-2' }}</td>
+              <td>{{ c.created_at | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                @if (c.used_at) {
+                  {{ c.note === 'Renovación' ? 'Renovó' : 'Lo usó' }} {{ c.business?.name ?? 'un negocio' }}
+                } @else {
+                  <span class="badge warn">Sin usar</span>
+                }
+              </td>
+              <td>
+                @if (!c.used_at) {
+                  <button type="button" class="link-btn danger" (click)="cancel(c)">Cancelar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>

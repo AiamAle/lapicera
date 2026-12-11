@@ -1,0 +1,208 @@
+<div class="productos">
+  <h1>Productos</h1>
+  <p class="subtitle">Administración de catálogo de productos</p>
+
+  <div class="import-row">
+    <input type="file" accept=".xlsx,.xls" hidden #importInput (change)="onImportFileSelected($event)" />
+    <button type="button" class="import-btn" [disabled]="importing()" (click)="importInput.click()">
+      {{ importing() ? 'Importando…' : 'Importar productos (Excel)' }}
+    </button>
+    <button type="button" class="template-btn" (click)="downloadTemplate()">Descargar plantilla</button>
+    <button type="button" class="template-btn" (click)="exportProducts()">Exportar catálogo (Excel)</button>
+  </div>
+  @if (importFileError()) {
+    <p class="error">{{ importFileError() }}</p>
+  }
+  @if (importResult(); as result) {
+    <div class="import-result">
+      <p>{{ result.created }} producto(s) creado(s), {{ result.updated }} actualizado(s).</p>
+      @if (result.errors.length > 0) {
+        <p class="import-errors-title">{{ result.errors.length }} fila(s) con error:</p>
+        <ul class="import-errors">
+          @for (e of result.errors; track e.row) {
+            <li>Fila {{ e.row }}: {{ e.message }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <div class="grid">
+    <section class="list-panel">
+      <input
+        type="text"
+        placeholder="Filtrar por nombre o escanear código de barras…"
+        [value]="filterTerm()"
+        (input)="filterTerm.set($any($event.target).value)"
+      />
+
+      <ul>
+        @for (p of filteredProducts(); track p.id) {
+          <li [class.selected]="editingId() === p.id" (click)="selectProduct(p)">
+            @if (p.image_url) {
+              <img class="thumb" [src]="photoUrl(p)" alt="" loading="lazy" />
+            } @else {
+              <div class="thumb thumb-empty"></div>
+            }
+            <div class="p-info">
+              <div class="p-name">{{ p.name }}</div>
+              <div class="p-meta">Cód: {{ p.barcode }}</div>
+            </div>
+            <span class="p-cat">{{ p.category?.name }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="form-panel">
+      <h2>{{ editingId() ? 'Editar producto' : 'Registrar producto' }}</h2>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label>
+          Nombre del producto
+          <input type="text" formControlName="name" />
+        </label>
+
+        <label>
+          Foto (opcional, para identificarlo rápido)
+          <input type="file" accept="image/png,image/jpeg,image/webp" (change)="onFileSelected($event)" />
+        </label>
+        @if (previewUrl(); as url) {
+          <img class="photo-preview" [src]="url" alt="Vista previa" />
+        }
+
+        <div class="row">
+          <label>
+            Código de barras
+            <input type="text" formControlName="barcode" />
+          </label>
+          <label>
+            SKU
+            <input type="text" formControlName="sku" />
+          </label>
+        </div>
+
+        <label>
+          Categoría
+          <select formControlName="category_id">
+            <option [ngValue]="null" disabled>Selecciona una categoría</option>
+            @for (g of groupedCategories(); track g.department) {
+              <optgroup [label]="g.label">
+                @for (c of g.items; track c.id) {
+                  <option [ngValue]="c.id">{{ c.name }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+
+        <button type="button" class="manage-categories-btn" (click)="toggleCategoryManager()">
+          {{ showCategoryManager() ? 'Ocultar gestión de categorías ▴' : 'Gestionar categorías (crear/borrar) ▾' }}
+        </button>
+
+        @if (showCategoryManager()) {
+          <div class="category-manager">
+            <div class="cm-add-row">
+              <input
+                type="text"
+                placeholder="Nombre de la nueva categoría"
+                [value]="newCategoryName()"
+                (input)="newCategoryName.set($any($event.target).value)"
+                (keydown.enter)="$event.preventDefault(); createCategory()"
+              />
+              <select [value]="newCategoryDepartment()" (change)="newCategoryDepartment.set($any($event.target).value)">
+                @for (d of departmentOrder; track d) {
+                  <option [value]="d">{{ deptLabel(d) }}</option>
+                }
+              </select>
+              <button type="button" [disabled]="savingCategory() || !newCategoryName().trim()" (click)="createCategory()">
+                {{ savingCategory() ? 'Creando…' : '+ Crear' }}
+              </button>
+            </div>
+
+            @if (categoryError()) {
+              <p class="error">{{ categoryError() }}</p>
+            }
+
+            <div class="cm-list">
+              @for (g of groupedCategories(); track g.department) {
+                <div class="cm-group">
+                  <div class="cm-group-label">{{ g.label }}</div>
+                  @for (c of g.items; track c.id) {
+                    <div class="cm-item">
+                      <span>{{ c.name }}</span>
+                      <button
+                        type="button"
+                        class="cm-delete-btn"
+                        [disabled]="deletingCategoryId() === c.id"
+                        (click)="deleteCategory(c)"
+                        title="Borrar categoría"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="row">
+          <label>
+            Precio de compra
+            <input type="number" step="0.01" min="0" formControlName="purchase_price" />
+          </label>
+          <label>
+            Precio de venta
+            <input type="number" step="0.01" min="0" formControlName="sale_price" />
+          </label>
+          <label>
+            IVA
+            <select formControlName="tax_rate">
+              <option [ngValue]="0.16">16%</option>
+              <option [ngValue]="0">0%</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <label>
+            Existencias
+            <input type="number" min="0" formControlName="stock" />
+          </label>
+          <label>
+            Stock mínimo
+            <input type="number" min="0" formControlName="min_stock" />
+          </label>
+        </div>
+
+        <label>
+          Proveedor
+          <select formControlName="supplier_id">
+            <option [ngValue]="null">Sin proveedor</option>
+            @for (s of suppliers(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </label>
+
+        @if (errorMessage()) {
+          <p class="error">{{ errorMessage() }}</p>
+        }
+
+        <div class="actions">
+          <button type="submit" class="save-btn" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="cancel-btn" (click)="newProduct()">Cancelar</button>
+          @if (editingId(); as id) {
+            <button type="button" class="deactivate-btn" (click)="deactivate(id)">
+              Desactivar
+            </button>
+          }
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
